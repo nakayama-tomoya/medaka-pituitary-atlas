@@ -45,6 +45,15 @@ UCSC `bedToBigBed`; samtools / bgzip.
 - GitHub Pages is not an archive. Raw reads: DDBJ DRA015355 (BioProject PRJDB14968).
   Processed data and the analysed object: Zenodo doi:10.5281/zenodo.23939923.
 
+## How to cite
+
+If you use these data, please cite the article and the dataset:
+
+- Nakayama, T. & Yoshimura, T. A single-nucleus multiome atlas of gene expression and chromatin accessibility in the medaka pituitary (in preparation).
+- Nakayama, T. & Yoshimura, T. Zenodo https://doi.org/10.5281/zenodo.23939923 (2026).
+
+The citation will be updated when the article is published.
+
 ## Licence
 
 Code: MIT. Data: CC BY 4.0. igv.js is MIT-licensed (`site/genome/vendor/LICENSE_igv.txt`).

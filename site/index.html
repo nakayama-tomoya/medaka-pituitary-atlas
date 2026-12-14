@@ -20,6 +20,7 @@
 <div class="wrap">
   <h1>A regulatory atlas of the medaka pituitary</h1>
   <p class="lede">Gene expression and chromatin accessibility measured in the same 6,357 nuclei from the pituitary of adult female medaka (<i>Oryzias latipes</i>), covering every hormone-producing cell type. Browse cells, look up a gene, or download the processed tables.</p>
+  <p class="cite-box"><b>Using these data?</b> If you use this dataset or anything derived from it (tables, figures or analyses made with this site), please cite the article and the dataset listed under <a href="#citation">How to cite</a>.</p>
 
   <div class="cards">
     <div class="card">
@@ -56,7 +57,7 @@
     <tr><td>Raw reads</td><td>DDBJ Sequence Read Archive DRA015355 (BioProject PRJDB14968, BioSample SAMD00566467)</td></tr>
     <tr><td>Processed data and analysed object</td><td>Zenodo <a href="https://doi.org/10.5281/zenodo.23939923">doi:10.5281/zenodo.23939923</a> (Cell Ranger ARC outputs, Seurat/Signac object, all tables below; CC BY 4.0)</td></tr>
   </table>
-  <p class="note">The DDBJ and Zenodo records will be released when the article is published. The tables below are copies of the Zenodo files, provided here for quick access.</p>
+  <p class="note">The DDBJ and Zenodo records will be released when the article is published. The tables below are copies of the Zenodo files, provided here for quick access. They are licensed under CC BY 4.0: please cite the article and the dataset when you use them (<a href="#citation">How to cite</a>).</p>
   <table class="facts">
     <tr><td><a href="downloads/cell_metadata.csv.gz">cell_metadata.csv.gz</a></td><td>One row per nucleus: population, clusters, QC metrics, transferred labels and UMAP coordinates</td></tr>
     <tr><td><a href="downloads/celltype_summary.csv.gz">celltype_summary.csv.gz</a></td><td>Number of nuclei and top marker genes per population</td></tr>
@@ -71,9 +72,13 @@
     <tr><td><a href="downloads/chromosome_name_map.tsv">chromosome_name_map.tsv</a></td><td>RefSeq chromosome accession ↔ chr1–chr24</td></tr>
   </table>
 
-  <h2>Citation</h2>
-  <p class="note">Article: Nakayama, T. &amp; Yoshimura, T. A single-nucleus multiome atlas of gene expression and chromatin accessibility in the medaka pituitary (in preparation).<br>
-  Data: Nakayama, T. &amp; Yoshimura, T. Zenodo <a href="https://doi.org/10.5281/zenodo.23939923">https://doi.org/10.5281/zenodo.23939923</a> (2026).<br>
+  <h2 id="citation">How to cite</h2>
+  <p>If you use these data, please cite both the article and the dataset:</p>
+  <ul class="refs">
+    <li>Article: Nakayama, T. &amp; Yoshimura, T. A single-nucleus multiome atlas of gene expression and chromatin accessibility in the medaka pituitary (in preparation).</li>
+    <li>Dataset: Nakayama, T. &amp; Yoshimura, T. Zenodo <a href="https://doi.org/10.5281/zenodo.23939923">https://doi.org/10.5281/zenodo.23939923</a> (2026).</li>
+  </ul>
+  <p class="note">The citation will be updated when the article is published.<br>
   This site was built with UCSC Cell Browser (Speir et al. 2021, <i>Bioinformatics</i>) and igv.js (Robinson et al. 2023, <i>Bioinformatics</i>).</p>
 </div>
 </body>
