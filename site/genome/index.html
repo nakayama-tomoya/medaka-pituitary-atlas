@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genome browser · Medaka pituitary multiome atlas</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="vendor/igv.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../">Medaka pituitary multiome atlas</a>
+  <nav>
+    <a href="../">Overview</a>
+    <a href="../cells/">Cell browser</a>
+    <a href="./" class="on">Genome browser</a>
+    <a href="../#downloads">Downloads</a>
+  </nav>
+</header>
+<div class="gb">
+  <aside>
+    <h4>Find a gene</h4>
+    <div class="search">
+      <input id="q" type="search" placeholder="Gene name (e.g. gh, prl), LOC ID, product, or chr8:1-5000" autocomplete="off">
+      <div class="suggest" id="sug"></div>
+    </div>
+    <p class="note" style="margin:6px 0 0">Searches the gene names used in the dataset, the names used in the paper (e.g. gh = LOC101171460) and NCBI product names.</p>
+
+    <h4>Hormone genes</h4>
+    <div class="chips" id="chips"></div>
+
+    <h4>Cell types</h4>
+    <div id="cts"></div>
+    <div class="row">
+      <button id="ctDefault" type="button">Default</button>
+      <button id="ctAll" type="button">All</button>
+      <button id="ctNone" type="button">None</button>
+    </div>
+    <p class="note">Tracks share one y-axis scale (normalised ATAC signal, see Overview → Methods), so heights are comparable across cell types.</p>
+  </aside>
+  <main>
+    <p class="status" id="status">Loading…</p>
+    <div id="bwwarn" class="warn" style="display:none"></div>
+    <div id="igv"></div>
+  </main>
+</div>
+<script>
+const HORMONES = [   // 論文（Table: annotation markers）と同じ呼び名
+  ["LOC101172582", "prl"], ["LOC101171460", "gh"], ["LOC100049402", "sl"], ["LOC101171658", "tshba"], ["LOC105354380", "tshbb"],
+  ["cga", "cga"], ["lhb", "lhb"], ["fshb", "fshb"], ["pomc", "pomc"], ["LOC101165601", "phod1"]
+];
+const $ = id => document.getElementById(id);
+let browser, genes = [], tracks = [], loaded = new Set();
+
+function setStatus(t) { $("status").textContent = t; }
+
+async function exists(url) {
+  try { const r = await fetch(url, { method: "HEAD" }); return r.ok; } catch (e) { return false; }
+}
+
+function bwTrack(t) {
+  return {
+    name: `${t.cell_type} (n=${t.n_cells})`, type: "wig", format: "bigwig", url: "data/" + t.file,
+    color: t.color, height: 46, autoscaleGroup: "celltypes", order: 10 + tracks.indexOf(t)
+  };
+}
+
+async function showCellType(t, on) {
+  const name = bwTrack(t).name;
+  if (on && !loaded.has(t.file)) {
+    loaded.add(t.file);
+    await browser.loadTrack(bwTrack(t));
+  } else if (!on && loaded.has(t.file)) {
+    loaded.delete(t.file);
+    browser.removeTrackByName(name);
+  }
+}
+
+function renderCellTypes(available) {
+  const box = $("cts"); box.innerHTML = "";
+  let lastLin = null;
+  for (const t of tracks) {
+    if (t.group !== lastLin) {
+      const d = document.createElement("div"); d.className = "lin"; d.textContent = t.group; box.appendChild(d); lastLin = t.group;
+    }
+    const lab = document.createElement("label"); lab.className = "ct";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = available && t.default; cb.disabled = !available;
+    cb.dataset.file = t.file;
+    cb.addEventListener("change", () => showCellType(t, cb.checked));
+    const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = t.color;
+    const nm = document.createElement("span"); nm.textContent = t.cell_type;
+    const n = document.createElement("span"); n.className = "n"; n.textContent = t.n_cells;
+    lab.append(cb, sw, nm, n); box.appendChild(lab);
+  }
+}
+
+function setAll(pred) {
+  document.querySelectorAll("#cts input").forEach(cb => {
+    if (cb.disabled) return;
+    const t = tracks.find(x => x.file === cb.dataset.file);
+    const on = pred(t); cb.checked = on; showCellType(t, on);
+  });
+}
+
+const gname = g => g[1] ? `${g[1]} (${g[0]})` : g[0];
+function goGene(g) {
+  // g = [feature_name, paper_name, product, chrom, start0, end, strand]
+  const pad = Math.max(5000, Math.round((g[5] - g[4]) * 0.6));
+  browser.search(`${g[3]}:${Math.max(1, g[4] - pad)}-${g[5] + pad}`);
+  setStatus(`${gname(g)}${g[2] ? " — " + g[2] : ""} · ${g[3]}:${(g[4] + 1).toLocaleString()}-${g[5].toLocaleString()} (${g[6]})`);
+  const u = new URL(location); u.searchParams.set("gene", g[0]); history.replaceState(null, "", u);
+}
+
+function findGene(name) { return genes.find(g => g[0] === name) || genes.find(g => g[1] === name); }
+
+function setupSearch() {
+  const q = $("q"), sug = $("sug"); let act = -1, hits = [];
+  const draw = () => {
+    sug.innerHTML = "";
+    hits.forEach((g, i) => {
+      const d = document.createElement("div"); if (i === act) d.className = "act";
+      d.innerHTML = `<b></b> <span></span>`;
+      d.querySelector("b").textContent = gname(g); d.querySelector("span").textContent = g[2] ? "— " + g[2] : "";
+      d.addEventListener("mousedown", e => { e.preventDefault(); pick(g); });
+      sug.appendChild(d);
+    });
+    sug.style.display = hits.length ? "block" : "none";
+  };
+  const pick = g => { q.value = gname(g); hits = []; draw(); goGene(g); };
+  q.addEventListener("input", () => {
+    const s = q.value.trim().toLowerCase(); act = -1;
+    if (s.length < 2 || /^chr\d+:/.test(s)) { hits = []; draw(); return; }
+    const a = [], b = [], c = [];
+    for (const g of genes) {
+      const n = g[0].toLowerCase(), p = g[1].toLowerCase();
+      if (n === s || p === s) a.push(g); else if (n.startsWith(s) || (p && p.startsWith(s))) b.push(g);
+      else if (g[2].toLowerCase().includes(s)) c.push(g);
+      if (a.length + b.length + c.length > 400) break;
+    }
+    hits = a.concat(b, c).slice(0, 25); draw();
+  });
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { act = Math.min(act + 1, hits.length - 1); draw(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { act = Math.max(act - 1, 0); draw(); e.preventDefault(); }
+    else if (e.key === "Enter") {
+      const s = q.value.trim();
+      if (act >= 0 && hits[act]) pick(hits[act]);
+      else if (/^chr\d+:/i.test(s)) { browser.search(s); hits = []; draw(); }
+      else { const g = findGene(s) || hits[0]; if (g) pick(g); }
+    } else if (e.key === "Escape") { hits = []; draw(); }
+  });
+  q.addEventListener("blur", () => setTimeout(() => { sug.style.display = "none"; }, 150));
+}
+
+(async function main() {
+  const [gi, man] = await Promise.all([
+    fetch("data/gene_index.json").then(r => r.json()),
+    fetch("data/celltype_tracks.json").then(r => r.json())
+  ]);
+  genes = gi; tracks = man.tracks;
+
+  const chips = $("chips");
+  for (const [id, label] of HORMONES) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.title = id;
+    b.addEventListener("click", () => { const g = findGene(id); if (g) { $("q").value = gname(g); goGene(g); } });
+    chips.appendChild(b);
+  }
+
+  const start = findGene(new URL(location).searchParams.get("gene") || "") || findGene("LOC101171460");
+  browser = await igv.createBrowser($("igv"), {
+    reference: {
+      id: "ASM223467v1", name: "Medaka (Oryzias latipes) ASM223467v1, chr1–chr24",
+      fastaURL: "ref/ASM223467v1_chr.fa.gz",
+      indexURL: "ref/ASM223467v1_chr.fa.gz.fai",
+      compressedIndexURL: "ref/ASM223467v1_chr.fa.gz.gzi"
+    },
+    locus: `${start[3]}:${Math.max(1, start[4] - 8000)}-${start[5] + 8000}`,
+    showCenterLine: false,
+    tracks: [
+      { name: "Genes (NCBI RefSeq, modified)", type: "annotation", format: "bigbed", url: "data/genes_ncbi_mod.bb",
+        displayMode: "EXPANDED", height: 90, color: "#2c3e50", order: 1, searchable: false },
+      { name: "MACS3 peaks (75,140)", type: "annotation", format: "bigbed", url: "data/macs3_peaks.bb",
+        color: "#17786b", height: 24, displayMode: "COLLAPSED", order: 2 },
+      { name: "Peak–gene links (positive r)", type: "interact", format: "bedpe", url: "data/peak_gene_links_pos.bedpe",
+        arcType: "nested", color: "rgb(23,120,107)", height: 70, order: 3 },
+      { name: "Peak–gene links (negative r)", type: "interact", format: "bedpe", url: "data/peak_gene_links_neg.bedpe",
+        arcType: "nested", color: "rgb(160,64,0)", height: 50, order: 4, visibilityWindow: 2000000 }
+    ]
+  });
+  setupSearch();
+  goGene(start);
+
+  const firstBw = "data/" + tracks[0].file;
+  const haveBw = await exists(firstBw);
+  renderCellTypes(haveBw);
+  if (haveBw) {
+    for (const t of tracks.filter(t => t.default)) await showCellType(t, true);
+  } else {
+    const w = $("bwwarn"); w.style.display = "block";
+    w.textContent = "Cell-type coverage tracks (bigWig) are not available in this build yet.";
+  }
+  $("ctDefault").onclick = () => setAll(t => t.default);
+  $("ctAll").onclick = () => setAll(() => true);
+  $("ctNone").onclick = () => setAll(() => false);
+})().catch(e => { setStatus("Failed to load: " + e); console.error(e); });
+</script>
+</body>
+</html>

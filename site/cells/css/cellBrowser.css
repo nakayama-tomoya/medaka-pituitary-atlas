@@ -1,0 +1,1148 @@
+/* tsneViewer.js class definitions */
+/* * {padding: 0; margin: 0} */ /* important, otherwise precise placement is impossible */ 
+/* body { font-family: Roboto, sans-serif } */
+body { font-family: Arial,Helvetica,sans-serif; line-height:1.0; overflow:hidden }
+canvas { user-select: none }
+
+section { font-weight: bold; padding-top: 5px; padding-bottom: 5px }
+
+#tpExprViewTitle { 
+        background-color: #eee;
+        padding: 5px;
+        height: 25px;
+        /*border-bottom: 1px solid black; */
+}
+
+/* fixed to the window and filling all of it: the page underneath can be a few pixels taller
+ * than the window, and a box positioned on the page scrolled with it and showed a strip below.
+ * The title bar and the controls stay put, only #tpExprViewPlot scrolls. */
+#tpExprView {
+        position: fixed;
+        z-index: 600;
+        display: flex;
+        flex-direction: column;
+        background-color: white;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        overflow: hidden;
+}
+
+/* dot plot hover box, see exprTipShow() */
+#tpExprTip {
+        display: none;
+        position: fixed;
+        z-index: 700;
+        pointer-events: none;
+        white-space: nowrap;
+        background-color: white;
+        color: black;
+        border: 1px solid #aaa;
+        border-radius: 4px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        padding: 6px 9px;
+        font-size: 13px;
+        line-height: 1.4;
+}
+.tpExprTipTitle { font-weight: bold; font-size: 14px; }
+
+/* the hovered dot's row label and gene name */
+#tpExprDotPlot .tpExprHi { font-weight: bold; fill: #1a5fb4; }
+
+#tpExprViewHeader {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        row-gap: 4px;
+        padding-bottom: 6px;
+}
+
+/* dot plot controls while a load is running, see exprSetBusy() */
+#tpExprViewHeader.tpExprBusy {
+        opacity: 0.5;
+        pointer-events: none;
+}
+
+.hasTooltip {
+        display: inline-flex;
+        align-items: center;
+        vertical-align: 0px;
+}
+
+#tpExprViewHeader .hasTooltip {
+        padding: 0 6px 0 2px;
+}
+
+/* Force Selectize to match Chosen's 25px height in the dot plot header.
+   selectize.bootstrap3.css sets min-height:34px which must be overridden. */
+#tpExprViewHeader .selectize-control {
+        height: 25px;
+}
+#tpExprViewHeader .selectize-input {
+        height: 25px !important;
+        min-height: 25px !important;
+        padding-top: 0;
+        padding-bottom: 0;
+        padding-right: 22px;
+        line-height: 24px;
+}
+
+/* Equalize font size — Selectize defaults to 14px, Chosen to 13px */
+#tpExprViewHeader .chosen-container {
+        min-width: 120px;
+}
+
+/* Open dropdown: don't wrap option text; let the drop expand to content width */
+#tpExprViewHeader .chosen-results li {
+        white-space: nowrap;
+}
+#tpExprViewHeader .chosen-drop {
+        width: max-content;
+        min-width: 100%;
+}
+
+#tpExprViewHeader .chosen-single {
+        font-size: 14px;
+}
+
+/* Both dropdowns use identical CSS triangles — 8px wide x 5px tall at right: 10px */
+#tpExprViewHeader .selectize-control.single .selectize-input:after {
+        border-width: 5px 4px 0 4px;
+        right: 10px;
+}
+
+/* Replace Chosen's sprite arrow with a CSS triangle matching Selectize */
+#tpExprViewHeader .chosen-single div b {
+        background: none !important;
+        position: relative;
+}
+#tpExprViewHeader .chosen-single div b::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        width: 0;
+        height: 0;
+        margin-top: -2.5px;
+        border-style: solid;
+        border-width: 5px 4px 0 4px;
+        border-color: #888 transparent transparent transparent;
+}
+
+
+#tpGeneExprMetaLabel {
+        margin-left: 6px;
+        margin-right: 6px;
+        margin-bottom: 0;
+}
+
+.tpExprHeaderRow { display: flex; align-items: center; gap: 8px; flex-basis: 100%; }
+.tpExprFilterWrap { position: relative; display: inline-block; }
+/* sits immediately left of the "All" button on the split/subsplit rows, so the
+ * button reads as a filter rather than an unlabelled dropdown */
+.tpExprFilterLabel { margin-bottom: 0; margin-left: 6px; }
+.tpExprFilterBtn { height: 25px; font-size: 13px; border: 1px solid #ccc; background: white; cursor: pointer; padding: 0 8px; border-radius: 3px; }
+.tpExprFilterPanel { position: absolute; top: 27px; left: 0; background: white; border: 1px solid #ccc; border-radius: 3px; z-index: 10001; padding: 4px 8px; max-height: 220px; overflow-y: auto; min-width: 150px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+.tpExprFilterItem label { display: block; padding: 1px 0; cursor: pointer; white-space: nowrap; font-size: 13px; }
+.tpExprFilterAll { border-bottom: 1px solid #eee; margin-bottom: 4px; padding-bottom: 3px; font-size: 13px; }
+#tpGeneExprSubsplitLabel { margin-left: 6px; margin-right: 6px; margin-bottom: 0; }
+
+/* takes the space below the controls and scrolls both ways, so a dot plot with many genes or rows
+ * can be scrolled while the controls above it stay in view */
+#tpExprViewPlot {
+        display:flex;
+        flex-direction: row;
+        flex-flow: wrap;
+        align-items: flex-start;
+        align-content: flex-start;
+        padding-top:10px;
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+}
+
+/* a flex item can shrink, so a dot plot with many genes was squeezed to the window width and its
+ * right side cut off. Keep its full width so #tpExprViewPlot can scroll sideways instead. */
+#tpExprViewPlot > svg {
+        flex-shrink: 0;
+}
+
+#tpExprViewContent {
+        padding: 6px;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+}
+
+#tpExprPerturbRow label {
+        margin-left: 6px;
+        margin-right: 6px;
+        margin-bottom: 0;
+}
+
+#tpGeneExprLabel {
+        margin-left: 6px;
+        margin-right: 6px;
+        margin-bottom: 0;
+}
+
+.tpTitle {
+        position: absolute;
+        z-index: 100;
+        border-radius: 3px;
+        padding: 2px 4px;
+}
+
+.tpGeneExprCombo {
+        margin-left: 6px;
+        margin-right: 6px;
+}
+
+/* selectize dropdown triangle: grey color, match dot-plot arrow size and position */
+.selectize-control.single .selectize-input:after {
+        border-color: #888 transparent transparent transparent;
+        border-width: 5px 4px 0 4px;
+        right: 13px;
+}
+
+
+#tpLegendBar { 
+        cursor:default; 
+        padding-left: 2px; 
+        border-left: 1px solid #D7D7D7; 
+        height:100%;
+}
+
+.tpDatasetPane { 
+        padding: 5px !important; 
+        padding-left: 10px !important; 
+        overflow: hidden;
+        line-height: 120%; 
+}
+
+#mpTitle {
+    cursor : default;
+    left : 8px;
+    width : max-content;
+    display : block;
+    position : absolute;
+    font-size : 16px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+    text-shadow:
+       1px 1px 2px rgba(0,0,0,0.8),
+      -1px -1px 2px rgba(0,0,0,0.8),
+       1px -1px 2px rgba(0,0,0,0.8),
+      -1px  1px 2px rgba(0,0,0,0.8);
+}
+
+.sliderContainer {
+        position: absolute;
+        display: grid;
+        grid-template-columns: 45px 120px 20px;
+}
+#mpSliderDiv {
+        padding: 2px 6px 0px 6px;
+}
+
+.sliderLabel {
+    font-size: 11px;
+    z-index: 10;
+    font-weight: bold;
+    background: transparent;
+}
+
+.tpLegend { font-size:13px; /* border: 2px solid transparent; */ cursor:default; clear:both; display:grid; grid-template-columns:auto auto 1fr auto; column-gap:2px; }
+.tpLegendHl { background-color: #ccc; color: black; }
+.tpHint { font-weight:normal; line-height:1.4; font-size: 80%; margin-top:4px}
+#tpLegendHeader { background-color:#eee; color: #777; margin-top: 2px}
+#tpLegendTitle { font-weight: bold }
+#tpLegendSubTitle { font-size: 80%; font-style: italic }
+#tpLegendCol1 { padding-left: 1px; vertical-align: middle}
+#tpLegendCol2 { float: right; padding-right: 2px; padding-top:2px}
+.tpLegendSelect { outline: 2px solid black }
+.tpLegendLabel { user-select: none; overflow-wrap: break-word; min-width: 0; }
+/*.tpLegendCount { display:inline-block; position: absolute; right: 4px; color: #888} */
+.tpLegendCount { color: #888; white-space: nowrap; align-self: end; padding-left: 4px; }
+.tpLegend .tpLegendCheckbox { margin-right: 2px; margin-top: 2px; align-self: start; }
+.tpGrey { color: #bbb }
+
+#tpLegendColorChecked,
+#tpLegendAll,
+#tpLegendNone,
+#tpLegendInvert,
+#tpLegendNotNull {
+  font-size: 14px;
+  margin: 1px 1px;
+} 
+
+.mpFlipbookLabel {
+        font-weight:bold;
+}
+
+#mpFlipbookCont {
+        background: rgba(255,255,255,0.65);
+        padding: 6px 12px 12px;
+        border-radius: 4px;
+        width: auto !important;
+        right: 12px;
+}
+#mpFlipbookCont #mpFlipbook {
+        width: 100% !important;
+}
+
+.ui-helper-reset { font-size: 12px}
+.ui-tabs { padding: 0 }
+.ui-tabs { padding: 0 }
+.ui-tabs-nav { border: 0 } /* color control should not be separated from tabs */
+.ui-tabs .ui-tabs-panel { padding-top:5px; border:1px solid lightgray; padding:0} /* for marker panels */
+.ui-tabs-anchor { padding: 3px }
+.ui-tabs .ui-tabs-nav .ui-tabs-anchor { padding: 3px }
+
+.tab-pane { padding: .4em 1em; border: 1px solid lightgrey }
+.ui-corner-all { border-radius: 0px } /* dialogs */
+#tpOpenDatasetButton { border-radius: 4px }
+.ui-menu-item { font-size:13px }
+.ui-menu .ui-menu-item-wrapper { padding: 1px 1em 1px .4em; }
+.ui-tooltip { font-size: 13px }
+#tpButtonInfo { height: 24px; border-radius: 4px; padding-top: 3px }
+.tpDialogInput { margin-left: 12px; margin-top: 5px; margin-bottom: 12px; }
+#tpDialog { z-index: 1001; }
+/* Ensure jQuery UI dialogs always appear above the toolbar (z-index 500) and canvas */
+.ui-dialog { z-index: 1010 !important; }
+.ui-widget-overlay { z-index: 1005 !important; }
+
+.tpIconButton { 
+        padding: 1px 2px 1px 2px; 
+        border-radius: 0; 
+        height:28px; 
+        width: 28px; 
+        cursor: default
+}
+
+.tpRibbonButton {
+        background-color: #ccc;
+        color: #333;
+        padding:  1px 2px 1px 2px; 
+        border-radius: 4px;
+        height: 24px;
+        border: 1px solid #c5c5c5;
+        vertical-align: top;
+        text-align: center;
+        margin-right: 8px;
+        top: 3px;
+        position: relative;
+        padding-left: 4px;
+        padding-right: 4px;
+}
+
+.tpClicked { background-color: #AAA }
+.tpClicked:hover { background-color: #AAA }
+.btn-primary.load-dataset {float: right; margin-left: 10px; color: white; font-size: 12px; margin-top: -4px;}
+.list-group-item.active>.btn-primary {color: #337ab7;background-color: #fff;}
+.list-group-item .badge {margin-top: -2px;}
+
+.link,
+.tpDatasetPane a { 
+        text-decoration: underline; 
+        color: #0000EE; 
+        cursor: pointer; 
+}
+
+.tpSameLink {
+    text-decoration: underline; 
+    cursor: pointer; 
+    color: darkgrey; 
+    float: right
+}
+
+.tpDatasetPane {
+        padding-top: 10px !important;
+        border-radius: 4px;
+}
+
+.tpDatasetPane h4 {
+        margin-top: 0;
+}
+
+/* modify bootstrap tooltip defaults */
+.tooltip .tooltip-inner { 
+        min-width: 220px; 
+        border-radius: 0; 
+        text-align: left
+}
+
+ .ui-widget-header { background: white} 
+.ui-state-active { background: green }
+
+.ui-progressbar { position: relative; }
+.ui-progressbar-value { background-color: #888 }
+
+.tpProgressLabel {
+    position: absolute;
+    left: 40%;
+    top: 4px;
+    font-weight: bold;
+}
+
+/* expression progress bar only */
+.ui-progressbar {
+        position: relative;
+}
+.progress-label {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 4px;
+        padding: 0 8px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: bold;
+        /*text-shadow: 1px 1px 0 #fff;*/
+}
+
+
+.context-menu-item { 
+        font-size: 13px; 
+        padding: 3px 
+}
+
+.contextmenu-customwidth { 
+        width: 200px !important; 
+        min-width: 200px !important
+}
+
+/* .tpGeneTable { 
+        table-layout: fixed; 
+        white-space: nowrap; 
+        border-collapse:collapse 
+}
+*/
+
+.tpGeneBarCell { 
+        font-size: 12px; 
+        color: black; 
+        padding-left:1px; 
+        padding-right:1px; 
+        border: 1px solid #AAA;
+        background: #f6f6f6;
+        /*color:#AAAAAA; */
+        display: inline-block;
+}
+
+.tpGeneBarCellSelected {
+        outline: 1px solid black
+}
+
+.tpMarkerCellTypeItem {
+        cursor: pointer;
+        padding: 2px 4px;
+        font-size: 12px;
+        border-bottom: 1px solid #eee;
+}
+
+.tpMarkerCellTypeItem:hover {
+        background-color: #e8f0fe;
+}
+
+.tpMarkerBrowseTissue {
+        margin-bottom: 2px;
+}
+
+.tpMarkerBrowseTissueSummary {
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: bold;
+        padding: 3px 4px;
+        background-color: #f0f0f0;
+        border-radius: 2px;
+        user-select: none;
+}
+
+.tpMarkerBrowseTissueSummary:hover {
+        background-color: #e0e0e0;
+}
+
+.tpMarkerBrowseCt {
+        cursor: pointer;
+        padding: 2px 4px 2px 12px;
+        font-size: 12px;
+        border-bottom: 1px solid #f0f0f0;
+}
+
+.tpMarkerBrowseCt:hover {
+        background-color: #e8f0fe;
+}
+
+.tpMarkerBrowseCtSelected {
+        background-color: #d0e4fc;
+        font-weight: bold;
+}
+
+#tpPeakListTitle { 
+        padding-top: 8px;
+        padding-bottom: 6px;
+        padding-left: 3px;
+}
+
+#tpPeakList { 
+        border-top: 1px solid #CCC; 
+        border-bottom: 1px solid #CCC; 
+        border-left: 1px solid #CCC; 
+        margin-left: 4px;
+        padding: 3px;
+        padding-left: 4px;
+        background-color: #EEE;
+        height: 30%;
+        overflow-y: scroll;
+}
+
+.tpPeak > label {
+        font-weight: normal;
+}
+
+#tpPeakList > div { 
+        background-color: #EEE;
+}
+
+input[type=checkbox], input[type=radio] {
+        vertical-align : -2px; /* https://stackoverflow.com/a/2806786/233871 */
+}
+
+
+.tpSidebarHeader { 
+        font-weight: bold; 
+        padding-left: 4px; 
+        font-size: 16px; 
+        padding-top: 4px; 
+        height: 25px; 
+        background-color: white; 
+        text-align: center
+}
+
+#tpLeftSidebar { 
+        border-right: 1px solid #D7D7D7; 
+        height: 100%
+}
+#tpLeftSidebar .ui-tabs-anchor {
+        /* jquery UI tabs label */
+        font-size: 14px
+}
+
+#tpSideMeta { padding-left: 2px}
+
+#tpMetaPanel { 
+        background-color: white;
+        height: 100%;
+        overflow-y: auto;
+}
+
+#tpLegendRows {
+        width: 100%;
+        overflow-y: auto;
+        /* height: 100%; */
+}
+
+#tpLegendContent { 
+        width: 100%;
+        height: 100%;
+        overflow-y: scroll;
+}
+
+#tpLeftTabs {
+        border: 0;
+        height: 100%;
+}
+#tpLeftTabs .ui-tabs-nav li {
+        margin: 0 2px 0 0;
+}
+
+#tpRecentGenes,
+#tpQuickGenes,
+#tpMarkerSection {
+        padding-left: 4px;
+}
+
+#tpQuickGenes {
+        margin-top: 4px;
+}
+
+#tpGeneTab, #tpAnnotTab, #tpLayoutTab {
+        border-top: 1px solid #AAA;
+        padding:0;
+        padding-top: 5px;
+        height: 100%;
+        overflow-y: auto;
+}
+
+.tpMetaBox { font-size: 13px; cursor:default; overflow:hidden }
+.tpConstantFields { font-size: 10px; color: #888; padding: 3px 2px 5px 2px; border-bottom: 1px solid #ddd; margin-bottom: 4px; line-height: 1.4em; word-break: break-word; }
+#tpCellCount { float: right; font-size: 12px; color: inherit; pointer-events: none; margin-right: 6px; line-height: 13px; }
+.tpMetaHover { 
+        color: white; 
+        background-color: #333 !important;
+}
+.tpMetaLabel { font-weight: bold; padding-left: 2px}
+.tpMetaLabelGrey { color: #666666}
+.tpMetaMultiVal { font-style: italic; color: gray }
+.tpMetaHistLabel { text-decoration: underline; color: blue }
+.tpMetaValue { height: 1.3em; padding-left: 3px; background-color:#EEE; }
+.tpMetaSelect { outline: 2px solid black; background-color: #DEDEDE }
+.tpMetaLabelSelect { outline: 2px solid black; background-color: #DEDEDE }
+.tpMetaValueSelect { background-color: #CCC}
+.tpMetaPerc { color:grey; float:right }
+.tpMetaSpark { float:right }
+
+#tpMetaTip { padding: 2px; border: 1px solid grey; background: white; display: none; position: absolute}
+.tpMetaTipBar { display: inline-block; position: absolute; left:0; background-color: #AAAAAA; z-index: 2 }
+.tpMetaTipPerc { display: inline-block; position: relative; left:0; z-index: 3; }
+.tpMetaTipName { display: inline-block; position: relative; left:20px; z-index: 3; }
+
+/* #tpSelectBox { border: 1px dotted black; } */
+
+button { line-height: 12px }
+
+.btn-default { background: linear-gradient(#fff 20%, #f7f7f7 60%, #f5f5f5 100%) }
+
+#tpButtonBar {display: block; }
+.tpButton { 
+        border-radius: 0; 
+        font-size: 15px; 
+        display: inline-block; 
+        background-color: #f6f6f6; 
+        border: 1px solid #c5c5c5; 
+        margin: 1px 3px 1px 1px; 
+        padding: 1px 3px 1px 3px; 
+        cursor:default; 
+        vertical-align: middle; 
+        user-select: none;
+}
+.tpButton:active { background-color: #888; }
+.tpButton active { background-color: #888; }
+.tpButton:hover { background-color: #eee }
+
+.tpButtonInactive { 
+        background-color: #EEE; 
+        user-select: none; 
+        color:#AAA; 
+        cursor:default;
+}
+
+.tpMenu { 
+        z-index: 999; 
+        background: white; 
+        display:none; 
+        position:absolute;
+}
+
+.sp-replacer { 
+        height: 17px; 
+        width: 18px; 
+        border: none; 
+        padding: 0px; 
+        margin-right: 5px; 
+        background-color: white; 
+        vertical-align: top;
+}
+.sp-preview { height: 17px; width: 18px; border: none }
+.sp-dd { line-height: 11px; display:none }
+
+/* add breathing room above the menu bar */
+#tpMenuBar { padding-top: 4px; }
+
+/* make bootstrap's navbar smaller */
+.navbar-xs { min-height:28px; height: 28px; }
+.navbar-xs .navbar-brand{ padding: 0px 12px;font-size: 16px;line-height: 28px; }
+.navbar-xs .navbar-nav > li > a {  padding-top: 0px; padding-bottom: 0px; line-height: 28px; }
+/* bootstraps badges are too dark */
+.list-group-item.active>.badge { background-color: darkgrey; color:white }
+/* bootstrap's small buttons have a lot of padding, for the toolbar, that's too much */
+.noPad {padding:0 2px 0 2px}
+
+/* make the navbar dividers smaller */
+.half-rule { 
+    margin-left: 0;
+    text-align: left;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+#tpToolBar { margin-left: 5px; margin-top: 1px; display: flex; align-items: center; z-index: 500; overflow: visible; }
+#tpToolBar button, #tpToolBar a.ui-button { margin-right: 0; vertical-align: middle; }
+#tpSelBar { position: fixed; display: flex; gap: 6px; padding: 5px 8px; background: rgba(255,255,255,0.92); border: 1px solid #ccc; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 600; }
+#tpClusterMarkersBtn { padding-left: 8px; padding-right: 22px; position: relative; }
+#tpClusterMarkersBtn::after { content: "\25BE"; position: absolute; right: 7px; top: 50%; transform: translateY(-50%); line-height: 1; }
+
+#tpCanvas { }
+
+.tpToolBarItem { display:inline-block; white-space: nowrap }
+.tpToolBarItem > label { margin-right: 7px; display: inline} 
+
+.tpLeftSideItem { 
+        display:inline-block; 
+        white-space: nowrap;
+        width:100%
+}
+.tpLeftSideItem > label { 
+        margin-right: 7px; 
+        display: inline; 
+        display:block; 
+        margin-bottom:8px; 
+        padding-top: 8px;
+        padding-left:4px
+} 
+#tpLayoutCombo_chosen {
+        width:100%;
+        padding-left:4px;
+        padding-right:2px;
+}
+
+.tpCombo { display: inline-block} 
+
+
+
+/* adapt the chosen.js style a little */
+.chosen-container-single .chosen-single { border-radius: 0; }
+.tpCombo > a { border-radius: 0;}
+
+
+/* same for select2 */
+.select2-container .select2-selection--single {
+        border-radius: 0;
+        background: none;
+        background-color: #f6f6f6;
+        box-shadow: none;
+        height: 25px;
+        padding: 0;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 23px;
+        padding-left: 6px;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 23px;
+}
+/* and selectize */
+.selectize-input {
+        border-radius: 0;
+        background: linear-gradient(#fff 20%,#f6f6f6 50%,#eee 52%,#f4f4f4 100%);
+        padding: 3px 3px;
+        padding-left: 5px;
+        overflow: visible; /* grrr!! otherwise baseline is ignored in tpToolBarItem */
+        min-height: 0px;
+}
+#tpToolBar > div.selectize-control.tpCombo.single {
+        border-color: #aaaaaa;
+        display: inline-block;
+}
+
+/* for links in the open dataset dialog */
+.ui-widget-content .tab-content a { color: blue !important; text-decoration: underline; }
+
+/* make bootstrap look more like jquery tabs */
+.nav-tabs > li.active > a { 
+        background-color: transparent; 
+        border:0;
+        color: black;
+}
+
+.gradientBackground { background-color: #f6f6f6 }
+
+.selectize-control.single .selectize-input { background: none; background-color: #f6f6f6 }
+.selectize-input { background: none; background-color: #f6f6f6; box-shadow: none }
+
+/* make bootstrap's navbar show menus on mouse hover */
+/* ul.nav li.dropdown:hover > ul.dropdown-menu { display: block; } */
+
+/* highlight for the one menu item the interactive tutorial is describing.
+ * translucent tint + inset border so it reads on both light and dark menus. */
+.introMenuHilite { background-color: rgba(245, 158, 11, 0.18) !important; box-shadow: inset 0 0 0 2px #f59e0b !important; }
+
+/* flying-sheep's suggestions */
+.ui-dialog-titlebar { border: none }
+a.list-group-item { background-color: #EEE }
+.nav-tabs > li > a { border-top-left-radius: 4px; border-top-right-radius: 4px; background-color: #EEE; padding-left: 10px; padding-right: 10px; padding-top: 4px; padding-bottom:4px}
+.nav-tabs > li.active > a { background-color: #337ab7; color: white; border: 1px solid #EEE }
+/* .nav-tabs > li { background-color: #E9E9E9 } */
+.ui-corner-all { border-radius: 4px }
+.nav-tabs > li > a:hover { background-color: #EEE;}
+.nav-tabs > li.active > a:hover  { background-color: #397cba; color: white }
+.nav-tabs > li.active > a:focus  { background-color: #397cba; color: white }
+.nav-tabs { border-bottom: none}
+
+/*
+.nav-tabs>li>a:hover { background-color: #DDD; color: black ; }
+.nav-tabs>li.active>a:hover { background-color: #DDD; color: black ; }
+.nav-tabs>li>a:focus { background-color: #DDD; color: black ; }
+.nav-tabs>li.active>a:focus { background-color: #DDD; color: black ; }
+*/
+
+.chosen-container-single .chosen-single { box-shadow: none; background: none; background-color: #f6f6f6 }
+
+/* Replace Chosen's sprite arrow globally with a CSS triangle */
+.chosen-container-single .chosen-single div b {
+        background: none !important;
+        position: relative;
+}
+.chosen-container-single .chosen-single div b::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        width: 0;
+        height: 0;
+        margin-top: -2.5px;
+        border-style: solid;
+        border-width: 5px 4px 0 4px;
+        border-color: #888 transparent transparent transparent;
+}
+
+/* ----- FOR SORTTABLE.JS ------- */
+th[role=columnheader]:not(.no-sort) {
+        cursor: pointer;
+}
+
+th[role=columnheader]:not(.no-sort):after {
+        content: '';
+        float: right;
+        margin-top: 7px;
+        border-width: 0 4px 4px;
+        border-style: solid;
+        border-color: #404040 transparent;
+        visibility: hidden;
+        opacity: 0;
+        -ms-user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        user-select: none;
+}
+
+th[aria-sort=ascending]:not(.no-sort):after {
+        border-bottom: none;
+        border-width: 4px 4px 0;
+}
+
+th[aria-sort]:not(.no-sort):after {
+        visibility: visible;
+        opacity: 0.4;
+}
+
+th[role=columnheader]:not(.no-sort):hover:after {
+        visibility: visible;
+        opacity: 1;
+}
+
+/* END: ----- FOR SORTTABLE.JS ------- */
+
+.ui-resizable-n {
+        cursor : row-resize;
+}
+.ui-resizable-handle:hover {
+        opacity : 0.5;
+        background-color: grey;
+
+}
+
+#tpOpenDialogTabs > ul > li  {
+        /*  !important here is the right choice. cannot use ID, cannot get specificty high enough with classes
+        // Read: https://css-tricks.com/when-using-important-is-the-right-choice/ */
+        border: 1px solid #D7D7D7 !important; 
+        border-radius: 4px !important ;
+        font-size: 14px !important; 
+        font-weight: bold !important;
+        line-height: 120% !important; 
+}
+
+.tpDatasetTab.ui-tabs-anchor{ 
+        /*  !important here is the right choice. cannot use ID, cannot get specificty high enough with classes
+        // Read: https://css-tricks.com/when-using-important-is-the-right-choice/ */
+        overflow:hidden !important; 
+        padding: 5px !important; 
+}
+
+
+/* obscure bugfix: https://stackoverflow.com/questions/31584544/jquery-ui-dialog-on-resizing-shrinks-the-content-of-the-dialog */
+.ui-dialog, .ui-dialog-content {
+    box-sizing: content-box;
+}
+
+/* for google material icons, http://google.github.io/material-design-icons/#icon-font-for-the-web */
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  src: url(MaterialIcons-Regular.eot); /* For IE6-8 */
+  src: local('Material Icons'),
+    local('MaterialIcons-Regular'),
+    url(MaterialIcons-Regular.woff2) format('woff2'),
+    url(MaterialIcons-Regular.woff) format('woff'),
+    url(MaterialIcons-Regular.ttf) format('truetype');
+}
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;  /* Preferred icon size */
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+
+  /* Support for all WebKit browsers. */
+  -webkit-font-smoothing: antialiased;
+  /* Support for Safari and Chrome. */
+  text-rendering: optimizeLegibility;
+
+  /* Support for Firefox. */
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Support for IE. */
+  font-feature-settings: 'liga';
+}
+/* dataset search result highlighting */
+.tpDatasetLabel mark { background: #fff176; color: inherit; padding: 0 1px; border-radius: 2px; }
+.list-group-item.active .tpDatasetLabel mark { background: #ffe57f; }
+
+/* ============================================================
+   Differential Expression feature (Redmine #24912)
+   New surfaces only. A/B group colors are load-bearing (do not
+   swap without preserving warm-vs-cool contrast). Accent maps to
+   the Cell Browser primary (#337ab7).
+   ============================================================ */
+:root {
+  --tpDeAccent: #337ab7;
+  --tpDeA: #c2603a; --tpDeAtint: #fbf1ec; --tpDeAborder: #eccdbe; --tpDeAtext: #a94c2c; --tpDeAmuted: #9a7f70;
+  --tpDeB: #42559f; --tpDeBtint: #eef0f9; --tpDeBborder: #c6cce8; --tpDeBtext: #3a4a8c; --tpDeBmuted: #77809f;
+  --tpDeCard: #fff; --tpDeCardBorder: #e2e0da; --tpDeInk: #23262b; --tpDeMuted: #6b6f76; --tpDeTert: #8b8f96;
+  --tpDeTrack: #eceae4; --tpDeHair: #e7e5df;
+}
+/* builder lives inside the sidebar Tools tab; flows normally, plain white bg
+   and the default UI font, so it matches the rest of the sidebar */
+#tpDeBuilder { background:#fff; font-size:13px; color:var(--tpDeInk);
+  font-family:Arial,Helvetica,sans-serif; }
+#tpDeBuilder .tpDeHead { padding:11px 4px 11px; border-bottom:1px solid var(--tpDeHair); position:relative; }
+#tpDeBuilder .tpDeTitle { font-size:15px; font-weight:600; letter-spacing:-0.01em; }
+#tpDeBuilder .tpDeSub { font-size:13px; color:var(--tpDeTert); margin-top:2px; }
+#tpDeBuilder .tpDeClose { position:absolute; right:2px; top:9px; font-size:18px; color:var(--tpDeTert);
+  cursor:pointer; line-height:1; padding:2px 5px; border-radius:4px; }
+#tpDeBuilder .tpDeClose:hover { color:var(--tpDeInk); background:#ece9e2; }
+/* the body scrolls when the group lists get long (e.g. after 'swap' materializes
+   all-other-cells), mirroring #tpMetaPanel on the Annotation tab */
+#tpDeBuilder .tpDeBody { padding:12px 2px 16px; display:flex; flex-direction:column; gap:10px;
+  max-height:calc(100vh - 165px); overflow-y:auto; overflow-x:hidden; }
+
+/* which group legend clicks are assigned to */
+.tpDeTargetRow { display:flex; align-items:center; gap:8px; }
+.tpDeTargetRow .tpDeTargetLabel { font-size:13px; color:var(--tpDeMuted); white-space:nowrap; }
+/* "Compare by" field selector at the top of the builder */
+.tpDeFieldRow { display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+.tpDeFieldRow .tpDeFieldLabel { font-size:13px; color:var(--tpDeMuted); white-space:nowrap; }
+.tpDeFieldRow .tpDeField { flex:1 1 0; min-width:0; font-size:13px; padding:4px 5px;
+  border:1px solid var(--tpDeCardBorder); border-radius:5px; background:#fff; }
+/* in-builder clickable value list (assign to A/B without the far-right legend) */
+.tpDeValHead { display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin-top:8px; }
+.tpDeValTo { font-size:12px; font-weight:600; letter-spacing:0.02em; }
+.tpDeValTot { font-size:12px; font-family:monospace; color:var(--tpDeTert); }
+.tpDeValFilter { width:100%; box-sizing:border-box; font-size:13px; padding:5px 8px; margin-top:4px;
+  border:1px solid var(--tpDeCardBorder); border-radius:5px; }
+/* flex:none stops the builder's flex column from shrinking this to 1-2 rows on a
+   short window; it holds its height (up to 40vh) and the builder scrolls instead */
+.tpDeValList { flex:none; max-height:305px; min-height:150px; overflow-y:auto; margin-top:5px;
+  background:#fff; border:1px solid var(--tpDeCardBorder); border-radius:5px; }
+.tpDeValRow { display:flex; align-items:center; gap:8px; padding:6px 10px; cursor:pointer;
+  font-size:13px; border-bottom:1px solid #f1eee7; }
+.tpDeValRow:last-child { border-bottom:none; }
+.tpDeValRow:hover { background:#f0ece4; }
+.tpDeValRow.tpDeValOn:hover { filter:brightness(0.97); }
+.tpDeValDot { width:11px; height:11px; border-radius:50%; flex:none; }
+.tpDeValLbl { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tpDeValN { font-size:11px; font-family:monospace; color:var(--tpDeMuted); }
+.tpDeValBadge { flex:none; width:16px; height:16px; line-height:16px; text-align:center;
+  font-size:11px; font-weight:600; color:#fff; border-radius:3px; }
+.tpDeValBadge.tpDeValBadgeEmpty { background:transparent; }
+.tpDeValEmpty { padding:10px; font-size:12px; color:var(--tpDeTert); text-align:center; }
+.tpDeCard.tpDeActive { border-color:var(--tpDeAccent); box-shadow:0 0 0 1px var(--tpDeAccent); }
+
+.tpDeCard { background:var(--tpDeCard); border:1px solid var(--tpDeCardBorder); border-radius:7px; padding:11px 11px 12px; }
+.tpDeCardHead { display:flex; align-items:center; gap:7px; margin-bottom:9px; }
+.tpDeDot { width:9px; height:9px; border-radius:50%; flex:none; }
+.tpDeCardLabel { font-size:13px; font-weight:600; letter-spacing:0.02em; }
+.tpDeCount { margin-left:auto; font-size:13px; font-family:monospace; color:var(--tpDeMuted); }
+.tpDeCount.tpDeWarn { color:#b4522c; }
+.tpDeHint { font-size:13px; color:var(--tpDeMuted); line-height:1.5; padding:6px 8px; border:1px dashed var(--tpDeCardBorder); border-radius:5px; }
+.tpDeChips { display:flex; flex-wrap:wrap; gap:5px; }
+.tpDeChip { display:inline-flex; align-items:center; gap:6px; border-radius:20px; padding:3px 4px 3px 8px; font-size:13px; border:1px solid; }
+.tpDeChip .tpDeChipDot { width:7px; height:7px; border-radius:50%; flex:none; }
+.tpDeChip .tpDeChipN { font-size:12px; font-family:monospace; }
+.tpDeChip .tpDeChipX { cursor:pointer; font-size:13px; padding:0 2px; border-radius:50%; }
+.tpDeFilterRow { display:flex; gap:6px; margin-top:9px; }
+/* min-width:0 lets the selects shrink instead of spilling past the sidebar when
+   an option label is long (e.g. "subset clusters") */
+.tpDeFilterRow select { flex:1 1 0; min-width:0; max-width:100%; font-size:13px; padding:4px 5px; border:1px solid var(--tpDeCardBorder); border-radius:5px; background:#fff; }
+/* selected filter values (multi-value) shown as removable chips */
+.tpDeFilterChips { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+.tpDeFilterChip { display:inline-flex; align-items:center; gap:5px; font-size:12px; background:#efece5;
+  border:1px solid var(--tpDeCardBorder); border-radius:12px; padding:2px 4px 2px 8px; }
+.tpDeFilterChip .tpDeFilterChipX { cursor:pointer; font-size:13px; line-height:1; padding:0 3px; border-radius:50%; color:var(--tpDeTert); }
+.tpDeFilterChip .tpDeFilterChipX:hover { color:var(--tpDeInk); background:#ddd8cf; }
+
+.tpDeSwap { display:flex; align-items:center; gap:8px; }
+.tpDeSwap .tpDeSwapLine { flex:1; height:1px; background:var(--tpDeHair); }
+.tpDeSwapBtn { font-size:12px; color:var(--tpDeTert); border:1px solid var(--tpDeCardBorder); background:#fff;
+  border-radius:20px; padding:3px 10px; cursor:pointer; }
+.tpDeSwapBtn:hover { border-color:var(--tpDeAccent); color:var(--tpDeAccent); }
+
+.tpDeSeg { display:flex; background:#efece5; border-radius:5px; padding:2px; margin-bottom:9px; }
+.tpDeSeg button { flex:1; padding:5px 0; font-size:13px; border:none; background:none; border-radius:4px; cursor:pointer; color:var(--tpDeMuted); }
+.tpDeSeg button.tpDeSegOn { background:#fff; font-weight:600; color:var(--tpDeInk); box-shadow:0 1px 2px rgba(0,0,0,0.07); }
+.tpDeRestNote { font-size:13px; color:var(--tpDeTert); line-height:1.5; }
+
+.tpDeSettings .tpDeSettingsHead { display:flex; align-items:center; padding:4px 11px; cursor:pointer; }
+.tpDeSettings .tpDeSettingsHead b { font-size:13px; font-weight:600; }
+.tpDeSettings .tpDeSummary { margin-left:auto; font-size:12px; font-family:monospace; color:var(--tpDeMuted); }
+.tpDeSettingsBody { padding:1px 11px 6px; border-top:1px solid var(--tpDeHair); }
+.tpDeSetRow { display:flex; align-items:center; gap:9px; margin-top:4px; }
+.tpDeSetRow label { flex:1 1 auto; min-width:0; font-size:13px; }
+.tpDeSetRow select, .tpDeSetRow input { flex:0 1 150px; min-width:0; max-width:150px; font-size:13px; padding:3px 5px; border:1px solid var(--tpDeCardBorder); border-radius:4px; }
+.tpDeFoot { font-size:11px; color:var(--tpDeMuted); margin-top:5px; }
+
+.tpDeBanner { background:#fdf3ed; border:1px solid #efd0bc; border-radius:6px; padding:9px 11px; font-size:13px; color:#8a4a26; line-height:1.5; }
+.tpDeRunRow { display:flex; gap:8px; }
+.tpDeRun { flex:1; padding:9px 12px; border-radius:6px; font-size:14px; font-weight:600; color:#fff; background:var(--tpDeAccent); border:none; cursor:pointer; }
+.tpDeRun:disabled { background:#cfccc5; color:#8b8f96; cursor:default; }
+.tpDeReset { padding:9px 12px; border:1px solid var(--tpDeCardBorder); background:#fff; border-radius:6px; cursor:pointer; font-size:14px; }
+
+.tpDeRecentLabel { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--tpDeTert); margin-top:6px; }
+.tpDeRecent { padding:7px 9px; border:1px solid var(--tpDeCardBorder); border-radius:5px; background:#fff; margin-bottom:5px; cursor:pointer; }
+.tpDeRecent:hover { border-color:var(--tpDeAccent); }
+.tpDeRecent .tpDeRecentTitle { font-size:13px; line-height:1.4; }
+.tpDeRecent .tpDeRecentSub { font-size:12px; font-family:monospace; color:var(--tpDeMuted); }
+
+/* collapsible comparison-list sections (Saved / Recent) */
+.tpDeListSec { margin-top:6px; }
+.tpDeListHead { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;
+  color:var(--tpDeTert); cursor:pointer; user-select:none; padding:2px 0; }
+.tpDeListHead:hover { color:var(--tpDeInk); }
+.tpDeListCaret { display:inline-block; width:12px; color:var(--tpDeMuted); }
+.tpDeListBody { margin-top:4px; }
+
+/* saved comparisons: like a recent row, plus Share / delete controls */
+.tpDeSaved { display:flex; align-items:center; gap:6px; padding:7px 9px; border:1px solid var(--tpDeCardBorder);
+  border-radius:5px; background:#fff; margin-bottom:5px; }
+.tpDeSaved:hover { border-color:var(--tpDeAccent); }
+.tpDeSaved .tpDeSavedMain { flex:1 1 auto; min-width:0; cursor:pointer; }
+.tpDeSaved .tpDeRecentTitle { font-size:13px; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tpDeSaved .tpDeRecentSub { font-size:12px; font-family:monospace; color:var(--tpDeMuted); }
+.tpDeSavedAct { flex:none; cursor:pointer; color:var(--tpDeTert); border-radius:4px; padding:1px 5px; user-select:none; }
+.tpDeSavedShare { font-size:12px; }
+.tpDeSavedDel { font-size:15px; line-height:1; }
+.tpDeSavedAct:hover { color:var(--tpDeAccent); background:#ece9e2; }
+
+/* "Save to account" shown greyed when signed out (still clickable -> opens sign-in) */
+.ui-dialog-buttonpane button.tpDeBtnDisabled { opacity:0.5; }
+.ui-dialog-buttonpane button.tpDeBtnDisabled:hover { opacity:0.65; }
+
+/* transient confirmation toast (e.g. after saving a comparison) */
+.tpDeToast { position:fixed; left:50%; bottom:40px; transform:translateX(-50%); z-index:100000;
+  background:rgba(35,38,43,0.92); color:#fff; font-size:13px; padding:8px 16px; border-radius:5px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.25); pointer-events:none; }
+
+/* legend A/B buttons (added while builder open) */
+.tpDeLegBtns { display:inline-flex; gap:3px; margin-left:6px; vertical-align:middle; }
+.tpDeLegBtn { width:19px; height:19px; border-radius:4px; font-size:11px; font-weight:600; line-height:17px;
+  text-align:center; border:1px solid #d6d3cc; background:#fff; color:#b7b4ad; cursor:pointer; padding:0; }
+.tpDeLegBtn.tpDeLegA.tpDeOn { background:var(--tpDeA); border-color:var(--tpDeA); color:#fff; }
+.tpDeLegBtn.tpDeLegB.tpDeOn { background:var(--tpDeB); border-color:var(--tpDeB); color:#fff; }
+.tpLegend.tpDeRowA { background:var(--tpDeAtint); border-color:var(--tpDeAborder) !important; }
+.tpLegend.tpDeRowB { background:var(--tpDeBtint); border-color:var(--tpDeBborder) !important; }
+
+/* running overlay confined to the plot area */
+#tpDeRunning { position:absolute; z-index:20; background:rgba(255,255,255,0.72);
+  display:flex; align-items:center; justify-content:center; }
+#tpDeRunning .tpDeRunCard { width:330px; background:#fff; border:1px solid var(--tpDeCardBorder); border-radius:9px;
+  box-shadow:0 16px 42px rgba(10,12,15,0.16); padding:20px 24px; }
+#tpDeRunning .tpDeRunTop { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; }
+#tpDeSpinner { width:15px; height:15px; border:2px solid #dcdad3; border-top-color:var(--tpDeAccent);
+  border-radius:50%; animation:tpDeSpin .8s linear infinite; flex:none; }
+@keyframes tpDeSpin { to { transform:rotate(360deg); } }
+#tpDeRunning .tpDeProgTrack { height:5px; background:var(--tpDeTrack); border-radius:3px; margin-top:14px; overflow:hidden; }
+#tpDeRunning .tpDeProgFill { height:100%; width:0; background:var(--tpDeAccent); border-radius:3px; transition:width .3s ease; }
+#tpDeRunning .tpDeStage { margin-top:9px; font-size:13px; font-family:monospace; color:var(--tpDeTert); }
+#tpDeRunning .tpDeCancel { margin-top:12px; text-align:right; }
+#tpDeRunning .tpDeCancel button { font-size:12px; border:1px solid var(--tpDeCardBorder); background:#fff; border-radius:5px; padding:4px 10px; cursor:pointer; }
+
+/* results pop-up (non-modal dialog) */
+#tpDeResults { font-size:13px; color:var(--tpDeInk); font-family:Arial,Helvetica,sans-serif; }
+/* jQuery UI forces Verdana on .ui-widget content; keep the DE dialog on the
+   default UI font (its title bar is part of the widget chrome) */
+.ui-dialog:has(#tpDeResults), .ui-dialog:has(#tpDeResults) .ui-dialog-title { font-family:Arial,Helvetica,sans-serif; }
+#tpDeResults .tpDeResHead { display:flex; align-items:baseline; gap:12px; padding:6px 2px 10px; border-bottom:1px solid var(--tpDeHair); }
+#tpDeResults .tpDeResTitle { font-size:14px; font-weight:600; letter-spacing:-0.01em; }
+#tpDeResults .tpDeResSub { font-size:13px; font-family:monospace; color:var(--tpDeMuted); }
+#tpDeResBody { display:flex; height:100%; }
+#tpDeResTableWrap { flex:1; display:flex; flex-direction:column; border-right:1px solid var(--tpDeHair); min-width:0; overflow-y:auto; }
+#tpDeResVolcano { width:360px; flex:none; padding:8px 12px 10px; overflow-y:auto; }
+.tpDeCtrls { display:flex; align-items:center; gap:8px; padding:8px 4px 6px; }
+.tpDeCtrls input.tpDeGeneFilter { width:150px; font-size:13px; padding:4px 8px; border:1px solid var(--tpDeCardBorder); border-radius:4px; }
+.tpDeCtrls2 { padding:0 4px 8px; border-bottom:1px solid var(--tpDeHair); }
+.tpDeGeneCount { margin-left:auto; font-size:12px; font-family:monospace; color:var(--tpDeTert); }
+/* results table: Bootstrap .table look, matching the cluster-markers pop-up */
+#tpDeTable { margin-bottom:0; }
+#tpDeTable thead th { position:sticky; top:0; background:#fff; cursor:pointer; white-space:nowrap;
+  border-bottom:2px solid #ddd; }
+#tpDeTable thead th.tpDeSortOn { color:var(--tpDeAccent); }
+#tpDeTable td, #tpDeTable th { font-size:13px; padding:5px 7px; white-space:nowrap; }
+#tpDeTable td.tpDeNum, #tpDeTable th.tpDeNum { text-align:right; }
+#tpDeTable tbody tr { cursor:pointer; }
+#tpDeTable tbody tr:hover { background:#f5f5f5; }
+#tpDeTable tbody tr.tpDeRowSel > td { background:#eaf1f8; }
+.tpDeGene { font-family:monospace; font-weight:500; white-space:nowrap; max-width:120px; overflow:hidden; text-overflow:ellipsis; }
+.tpDeGene .tpDeDirDot { display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+.tpDeNum { font-family:monospace; }
+#tpDeResVolcano .tpDeVolHead { display:flex; align-items:baseline; }
+#tpDeResVolcano .tpDeVolTitle { font-size:12px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--tpDeMuted); }
+#tpDeResVolcano .tpDeVolHint { margin-left:auto; font-size:12px; color:var(--tpDeTert); }
+.tpDeEmpty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; height:100%; padding:0 40px; text-align:center; }
+.tpDeEmpty h3 { font-size:15px; font-weight:600; margin:0; }
+.tpDeEmpty p { font-size:14px; color:var(--tpDeTert); line-height:1.6; max-width:520px; }
+.tpDeEmptyBtns { display:flex; gap:8px; margin-top:5px; }
+.tpDeEmptyBtns .tpDeLoosen { background:var(--tpDeAccent); color:#fff; border:none; padding:7px 13px; font-size:13px; border-radius:5px; cursor:pointer; }
+.tpDeEmptyBtns .tpDeEditGroups { background:#fff; border:1px solid var(--tpDeCardBorder); padding:7px 13px; font-size:13px; border-radius:5px; cursor:pointer; }
+
+/* Debug timing bar (?debug=1): fixed strip along the bottom of the window that
+   shows the ms spent in each dataset-load phase. Only created when debug mode is
+   on; see cbTiming() in cellBrowser.js. Dark, monospace, out of the way. */
+#tpDebugBar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(24,24,24,0.90); color: #d8d8d8;
+    font-family: Menlo, Consolas, monospace; font-size: 13px;
+    padding: 0 14px;
+    border-top: 1px solid #444; z-index: 100000;
+}
+/* one row per timing run: the dataset load, then a DE job. Each scrolls on its
+   own, and the right padding keeps a long row from running under the close box. */
+#tpDebugBar .tpDebugRow {
+    height: 32px; line-height: 32px; white-space: nowrap; overflow-x: auto;
+    padding-right: 26px;
+}
+#tpDebugBar .tpDebugRow + .tpDebugRow { border-top: 1px solid #3a3a3a; }
+#tpDebugBar .tpDebugSeg { margin-right: 20px; }
+#tpDebugBar .tpDebugTag { color: #7fb0ff; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+#tpDebugBar .tpDebugLbl { color: #9fd0ff; }
+#tpDebugBar .tpDebugVal { color: #ffd48a; }
+#tpDebugBar .tpDebugTot { color: #9fe6a0; }
+#tpDebugBar .tpDebugGroup { color: #7fb0ff; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+#tpDebugBar .tpDebugDraw { color: #f0a0ff; }
+#tpDebugBar .tpDebugClose {
+    position: absolute; right: 12px; top: 0; height: 32px; line-height: 32px;
+    cursor: pointer; color: #aaa; font-weight: bold;
+}
+#tpDebugBar .tpDebugClose:hover { color: #fff; }

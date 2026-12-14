@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medaka pituitary multiome atlas</title>
+<meta name="description" content="Single-nucleus RNA + ATAC multiome atlas of the adult female medaka pituitary: cell browser, genome browser and downloads.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./">Medaka pituitary multiome atlas</a>
+  <nav>
+    <a href="./" class="on">Overview</a>
+    <a href="cells/">Cell browser</a>
+    <a href="genome/">Genome browser</a>
+    <a href="#downloads">Downloads</a>
+  </nav>
+</header>
+<div class="wrap">
+  <h1>A regulatory atlas of the medaka pituitary</h1>
+  <p class="lede">Gene expression and chromatin accessibility measured in the same 6,357 nuclei from the pituitary of adult female medaka (<i>Oryzias latipes</i>), covering every hormone-producing cell type. Browse cells, look up a gene, or download the processed tables.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Cell browser</h3>
+      <p>UMAPs of all nuclei coloured by cell population, gene expression, peak accessibility or transcription-factor motif activity, with the marker tables of each of the 24 populations.</p>
+      <a class="go" href="cells/">Open the cell browser →</a>
+    </div>
+    <div class="card">
+      <h3>Genome browser</h3>
+      <p>Chromatin accessibility of each population along the genome, with MACS3 peaks and peak–gene links. Search by gene name (for example <i>gh</i> or <i>prl</i>) or NCBI product name.</p>
+      <a class="go" href="genome/">Open the genome browser →</a>
+    </div>
+  </div>
+
+  <h2>Dataset at a glance</h2>
+  <table class="facts">
+    <tr><td>Sample</td><td>Pituitaries of 30 sexually mature female medaka, pooled; long-day conditions (16 h light/8 h dark, 26 °C); sampled at ZT3.5–4.3</td></tr>
+    <tr><td>Assay</td><td>10x Genomics Chromium Single Cell Multiome ATAC + Gene Expression (one library)</td></tr>
+    <tr><td>Nuclei after QC</td><td>6,357</td></tr>
+    <tr><td>Median per nucleus</td><td>2,118 RNA UMIs · 1,172 genes · 1,476 ATAC fragments in peaks · TSS enrichment 3.6 · FRiP 0.50</td></tr>
+    <tr><td>Cell populations</td><td>24, in six groups: Pit1, SF1, Tpit, <i>phod1</i>+, <i>lhx3</i>+ non-hormonal (NH) and non-endocrine</td></tr>
+    <tr><td>Accessible regions</td><td>75,140 MACS3 peaks</td></tr>
+    <tr><td>Peak–gene links</td><td>16,097 (14,593 positive), 4,136 genes</td></tr>
+    <tr><td>Reference</td><td>NCBI RefSeq GCF_002234675.1 (ASM223467v1), Annotation Release 103; chromosomes are shown as chr1–chr24 (<a href="downloads/chromosome_name_map.tsv">name map</a>)</td></tr>
+  </table>
+
+  <h2>Methods in brief</h2>
+  <p>Reads were processed with Cell Ranger ARC 2.0.2. Ambient RNA was removed with SoupX and doublets with scDblFinder. Nuclei were kept with 500–10,000 RNA UMIs, ≥300 genes, ≥200 ATAC fragments in peaks, TSS enrichment ≥2 and nucleosome signal &lt;2. Peaks were called with MACS3 on preliminary clusters. RNA (SCTransform v2) and ATAC (TF-IDF/LSI) were integrated by weighted nearest neighbours (Seurat 5.5.1, Signac 1.16.0). Motif activity was computed with chromVAR using JASPAR2024 vertebrate motifs. Peak–gene links were computed with Signac LinkPeaks (±500 kb). Populations were compared with an independent medaka pituitary scRNA-seq dataset (Siddique et al. 2021, <i>Sci Data</i> 8:279; GSE162787) by label transfer.</p>
+  <p class="note">Gene names follow the NCBI RefSeq annotation used in the dataset. Several hormone genes carry LOC identifiers; this site also shows the names used in the paper: <i>prl</i> = LOC101172582, <i>gh</i> = LOC101171460, <i>sl</i> = LOC100049402, <i>tshba</i> = LOC101171658, <i>tshbb</i> = LOC105354380, <i>phod1</i> = LOC101165601.</p>
+  <p class="note">Display values. Cell browser – gene expression: SoupX-corrected counts, log(UMI per 10,000 + 1); peaks: fragment counts; motifs: chromVAR deviation z-scores. Genome browser – Tn5 insertions per 20-bp bin, normalised to counts per million insertions of each population. Marker tables are the ones deposited in Zenodo.</p>
+
+  <h2 id="downloads">Data access</h2>
+  <table class="facts">
+    <tr><td>Raw reads</td><td>DDBJ Sequence Read Archive DRA015355 (BioProject PRJDB14968, BioSample SAMD00566467)</td></tr>
+    <tr><td>Processed data and analysed object</td><td>Zenodo <a href="https://doi.org/10.5281/zenodo.23939923">doi:10.5281/zenodo.23939923</a> (Cell Ranger ARC outputs, Seurat/Signac object, all tables below; CC BY 4.0)</td></tr>
+  </table>
+  <p class="note">The DDBJ and Zenodo records will be released when the article is published. The tables below are copies of the Zenodo files, provided here for quick access.</p>
+  <table class="facts">
+    <tr><td><a href="downloads/cell_metadata.csv.gz">cell_metadata.csv.gz</a></td><td>One row per nucleus: population, clusters, QC metrics, transferred labels and UMAP coordinates</td></tr>
+    <tr><td><a href="downloads/celltype_summary.csv.gz">celltype_summary.csv.gz</a></td><td>Number of nuclei and top marker genes per population</td></tr>
+    <tr><td><a href="downloads/celltype_marker_genes.csv.gz">celltype_marker_genes.csv.gz</a></td><td>Marker genes per population (Wilcoxon test)</td></tr>
+    <tr><td><a href="downloads/celltype_DAR.csv.gz">celltype_DAR.csv.gz</a></td><td>3,318 differentially accessible regions with the nearest gene</td></tr>
+    <tr><td><a href="downloads/celltype_motif_activity_mean_z.csv.gz">celltype_motif_activity_mean_z.csv.gz</a></td><td>Mean chromVAR z-score of each motif in each population</td></tr>
+    <tr><td><a href="downloads/celltype_motif_enrichment.csv.gz">celltype_motif_enrichment.csv.gz</a></td><td>Motifs with higher activity in each population</td></tr>
+    <tr><td><a href="downloads/peaks.bed.gz">peaks.bed.gz</a></td><td>75,140 MACS3 peaks (BED, chr1–chr24)</td></tr>
+    <tr><td><a href="downloads/peak_gene_links.csv.gz">peak_gene_links.csv.gz</a></td><td>16,097 peak–gene links (Signac LinkPeaks)</td></tr>
+    <tr><td><a href="downloads/hormone_gene_CRE_catalog.csv.gz">hormone_gene_CRE_catalog.csv.gz</a></td><td>Peaks linked to hormone genes, with specificity and motifs</td></tr>
+    <tr><td><a href="downloads/feature_annotation.csv.gz">feature_annotation.csv.gz</a></td><td>Gene names used in the dataset, NCBI GeneIDs, coordinates and descriptions</td></tr>
+    <tr><td><a href="downloads/chromosome_name_map.tsv">chromosome_name_map.tsv</a></td><td>RefSeq chromosome accession ↔ chr1–chr24</td></tr>
+  </table>
+
+  <h2>Citation</h2>
+  <p class="note">Article: Nakayama, T. &amp; Yoshimura, T. A single-nucleus multiome atlas of gene expression and chromatin accessibility in the medaka pituitary (in preparation).<br>
+  Data: Nakayama, T. &amp; Yoshimura, T. Zenodo <a href="https://doi.org/10.5281/zenodo.23939923">https://doi.org/10.5281/zenodo.23939923</a> (2026).<br>
+  This site was built with UCSC Cell Browser (Speir et al. 2021, <i>Bioinformatics</i>) and igv.js (Robinson et al. 2023, <i>Bioinformatics</i>).</p>
+</div>
+</body>
+</html>

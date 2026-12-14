@@ -1,0 +1,25 @@
+celltype	group	color
+Lactotrope_1	Pit1	#B2182B
+Lactotrope_2	Pit1	#D6604D
+Lactotrope_3	Pit1	#F4A582
+Lactotrope_IFN	Pit1	#E7298A
+Somatotrope_1	Pit1	#E08214
+gh+ tshba+	Pit1	#FDB863
+Somatolactotrope_1	Pit1	#B8860B
+Somatolactotrope_2	Pit1	#E6C35C
+Thyrotrope	Pit1	#8C510A
+Gonadotrope_LH	SF1	#08519C
+Gonadotrope_FSH	SF1	#4292C6
+Gonadotrope_lhb-low	SF1	#9ECAE1
+Corticotrope	Tpit	#54278F
+Melanotrope	Tpit	#9E9AC8
+phod1+ cell	phod1+	#66A61E
+pomc+ lhx3+	lhx3+ NH	#4D4D4D
+lhx3+ NH_gli3	lhx3+ NH	#6B6B6B
+lhx3+ NH_cftr-1	lhx3+ NH	#8C8C8C
+lhx3+ NH_cftr-2	lhx3+ NH	#ADADAD
+IFN-responsive NH	lhx3+ NH	#C9C9C9
+Pituicyte-like	Non-endocrine	#35978F
+Macrophage	Non-endocrine	#80CDC1
+Neuron-like	Non-endocrine	#01665E
+Mesenchymal/vascular	Non-endocrine	#A6761D

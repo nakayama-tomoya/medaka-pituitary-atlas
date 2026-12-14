@@ -1,0 +1,196 @@
+{
+ "tracks": [
+  {
+   "cell_type": "Lactotrope_1",
+   "group": "Pit1",
+   "n_cells": 933,
+   "color": "#B2182B",
+   "file": "bw/Lactotrope_1.bw",
+   "default": true
+  },
+  {
+   "cell_type": "Lactotrope_2",
+   "group": "Pit1",
+   "n_cells": 242,
+   "color": "#D6604D",
+   "file": "bw/Lactotrope_2.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Lactotrope_3",
+   "group": "Pit1",
+   "n_cells": 121,
+   "color": "#F4A582",
+   "file": "bw/Lactotrope_3.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Lactotrope_IFN",
+   "group": "Pit1",
+   "n_cells": 26,
+   "color": "#E7298A",
+   "file": "bw/Lactotrope_IFN.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Somatotrope_1",
+   "group": "Pit1",
+   "n_cells": 527,
+   "color": "#E08214",
+   "file": "bw/Somatotrope_1.bw",
+   "default": true
+  },
+  {
+   "cell_type": "gh+ tshba+",
+   "group": "Pit1",
+   "n_cells": 113,
+   "color": "#FDB863",
+   "file": "bw/gh_tshba.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Somatolactotrope_1",
+   "group": "Pit1",
+   "n_cells": 161,
+   "color": "#B8860B",
+   "file": "bw/Somatolactotrope_1.bw",
+   "default": true
+  },
+  {
+   "cell_type": "Somatolactotrope_2",
+   "group": "Pit1",
+   "n_cells": 22,
+   "color": "#E6C35C",
+   "file": "bw/Somatolactotrope_2.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Thyrotrope",
+   "group": "Pit1",
+   "n_cells": 179,
+   "color": "#8C510A",
+   "file": "bw/Thyrotrope.bw",
+   "default": true
+  },
+  {
+   "cell_type": "Gonadotrope_LH",
+   "group": "SF1",
+   "n_cells": 493,
+   "color": "#08519C",
+   "file": "bw/Gonadotrope_LH.bw",
+   "default": true
+  },
+  {
+   "cell_type": "Gonadotrope_FSH",
+   "group": "SF1",
+   "n_cells": 292,
+   "color": "#4292C6",
+   "file": "bw/Gonadotrope_FSH.bw",
+   "default": true
+  },
+  {
+   "cell_type": "Gonadotrope_lhb-low",
+   "group": "SF1",
+   "n_cells": 442,
+   "color": "#9ECAE1",
+   "file": "bw/Gonadotrope_lhb_low.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Corticotrope",
+   "group": "Tpit",
+   "n_cells": 154,
+   "color": "#54278F",
+   "file": "bw/Corticotrope.bw",
+   "default": true
+  },
+  {
+   "cell_type": "Melanotrope",
+   "group": "Tpit",
+   "n_cells": 329,
+   "color": "#9E9AC8",
+   "file": "bw/Melanotrope.bw",
+   "default": true
+  },
+  {
+   "cell_type": "phod1+ cell",
+   "group": "phod1+",
+   "n_cells": 385,
+   "color": "#66A61E",
+   "file": "bw/phod1_cell.bw",
+   "default": true
+  },
+  {
+   "cell_type": "pomc+ lhx3+",
+   "group": "lhx3+ NH",
+   "n_cells": 85,
+   "color": "#4D4D4D",
+   "file": "bw/pomc_lhx3.bw",
+   "default": false
+  },
+  {
+   "cell_type": "lhx3+ NH_gli3",
+   "group": "lhx3+ NH",
+   "n_cells": 820,
+   "color": "#6B6B6B",
+   "file": "bw/lhx3_NH_gli3.bw",
+   "default": true
+  },
+  {
+   "cell_type": "lhx3+ NH_cftr-1",
+   "group": "lhx3+ NH",
+   "n_cells": 664,
+   "color": "#8C8C8C",
+   "file": "bw/lhx3_NH_cftr_1.bw",
+   "default": false
+  },
+  {
+   "cell_type": "lhx3+ NH_cftr-2",
+   "group": "lhx3+ NH",
+   "n_cells": 96,
+   "color": "#ADADAD",
+   "file": "bw/lhx3_NH_cftr_2.bw",
+   "default": false
+  },
+  {
+   "cell_type": "IFN-responsive NH",
+   "group": "lhx3+ NH",
+   "n_cells": 32,
+   "color": "#C9C9C9",
+   "file": "bw/IFN_responsive_NH.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Pituicyte-like",
+   "group": "Non-endocrine",
+   "n_cells": 89,
+   "color": "#35978F",
+   "file": "bw/Pituicyte_like.bw",
+   "default": true
+  },
+  {
+   "cell_type": "Macrophage",
+   "group": "Non-endocrine",
+   "n_cells": 60,
+   "color": "#80CDC1",
+   "file": "bw/Macrophage.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Neuron-like",
+   "group": "Non-endocrine",
+   "n_cells": 54,
+   "color": "#01665E",
+   "file": "bw/Neuron_like.bw",
+   "default": false
+  },
+  {
+   "cell_type": "Mesenchymal/vascular",
+   "group": "Non-endocrine",
+   "n_cells": 38,
+   "color": "#A6761D",
+   "file": "bw/Mesenchymal_vascular.bw",
+   "default": false
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "",
+  "shortLabel": "All Datasets",
+  "abstract": "This is a local Cell Browser installation, without dataset hierarchies.\n        Please select a dataset from the list on the left.<p>\n        <p>\n        See the documentation on <a target=_blank href=\"https://cellbrowser.readthedocs.io/collections.html\">\n        dataset hierarchies</a>.\n\n    ",
+  "datasets": [
+    {
+      "shortLabel": "Gene expression",
+      "name": "medaka-pituitary-rna",
+      "md5": "d66d23e827",
+      "hasFiles": [
+        "datasetDesc"
+      ],
+      "body_parts": [
+        "pituitary"
+      ],
+      "organisms": [
+        "Medaka (O. latipes)"
+      ],
+      "sampleCount": 6357
+    },
+    {
+      "shortLabel": "Chromatin accessibility (peaks)",
+      "name": "medaka-pituitary-atac",
+      "md5": "1ee78309ef",
+      "hasFiles": [
+        "datasetDesc"
+      ],
+      "body_parts": [
+        "pituitary"
+      ],
+      "organisms": [
+        "Medaka (O. latipes)"
+      ],
+      "sampleCount": 6357
+    },
+    {
+      "shortLabel": "TF motif activity (chromVAR)",
+      "name": "medaka-pituitary-motif",
+      "md5": "e2b00c12e0",
+      "hasFiles": [
+        "datasetDesc"
+      ],
+      "body_parts": [
+        "pituitary"
+      ],
+      "organisms": [
+        "Medaka (O. latipes)"
+      ],
+      "sampleCount": 6357
+    }
+  ]
+}

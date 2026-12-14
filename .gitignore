@@ -1,0 +1,6 @@
+site/genome/ref/
+build/
+cb_input/
+ref/
+*.Rhistory
+.DS_Store

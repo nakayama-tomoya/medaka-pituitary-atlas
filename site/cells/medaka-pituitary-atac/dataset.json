@@ -1,0 +1,794 @@
+{
+  "fileVersions": {
+    "geneLocs": {
+      "fname": "/root/cellbrowserData/genes/ASM223467v1.ncbiMod.json",
+      "md5": "c94b2731c4",
+      "size": 1323416,
+      "mtime": "2026-11-25 07:28:14"
+    },
+    "inMeta": {
+      "fname": "cb_input/atac/meta.tsv",
+      "md5": "b5dd9b73ef",
+      "size": 625897,
+      "mtime": "2026-11-25 06:51:49"
+    },
+    "colors:cell_type": {
+      "fname": "cb_input/atac/colors.tsv",
+      "md5": "aa1e414083",
+      "size": 543,
+      "mtime": "2026-11-25 07:28:14"
+    },
+    "outMeta": {
+      "fname": "meta.tsv",
+      "md5": "b5dd9b73ef",
+      "size": 625897,
+      "mtime": "2026-11-25 07:28:27"
+    },
+    "inMatrix": {
+      "fname": "cb_input/atac/matrix.mtx.gz",
+      "md5": "0589fb1617",
+      "size": 34449362,
+      "mtime": "2026-11-25 06:52:07"
+    },
+    "barcodes": {
+      "fname": "cb_input/atac/barcodes.tsv.gz",
+      "md5": "9708ca328a",
+      "size": 26543,
+      "mtime": "2026-11-25 06:52:15"
+    },
+    "features": {
+      "fname": "cb_input/atac/features.tsv.gz",
+      "md5": "de5107c7f8",
+      "size": 813853,
+      "mtime": "2026-11-25 06:52:15"
+    },
+    "exprMatrix": {
+      "fname": "exprMatrix.json",
+      "md5": "fbcec31dd4",
+      "size": 2704642,
+      "mtime": "2026-11-25 07:28:41"
+    },
+    "outMatrix": {
+      "fname": "matrix.mtx.gz",
+      "md5": "0589fb1617",
+      "size": 34449362,
+      "mtime": "2026-11-25 07:28:29"
+    },
+    "desc": {
+      "fname": "desc.conf",
+      "md5": "6f72043edc",
+      "size": 1721,
+      "mtime": "2026-11-25 07:28:14"
+    },
+    "conf": {
+      "fname": "cb_input/atac/cellbrowser.conf",
+      "md5": "f3325f6af7",
+      "size": 879,
+      "mtime": "2026-11-25 07:28:14"
+    }
+  },
+  "atacSearch": "ASM223467v1.ncbiMod",
+  "sampleCount": 6357,
+  "matrixWasFiltered": false,
+  "metaFields": [
+    {
+      "name": "cellId",
+      "label": "cellId",
+      "type": "uniqueString",
+      "maxSize": 18,
+      "diffValCount": 6357,
+      "sortBy": "none",
+      "md5": "97623ab95b"
+    },
+    {
+      "name": "cell_type",
+      "label": "cell_type",
+      "type": "enum",
+      "colors": [
+        "B2182B",
+        "D6604D",
+        "F4A582",
+        "E7298A",
+        "E08214",
+        "FDB863",
+        "B8860B",
+        "E6C35C",
+        "8C510A",
+        "08519C",
+        "4292C6",
+        "9ECAE1",
+        "54278F",
+        "9E9AC8",
+        "66A61E",
+        "4D4D4D",
+        "6B6B6B",
+        "8C8C8C",
+        "ADADAD",
+        "C9C9C9",
+        "35978F",
+        "80CDC1",
+        "01665E",
+        "A6761D"
+      ],
+      "valCounts": [
+        [
+          "Lactotrope_1",
+          933
+        ],
+        [
+          "Lactotrope_2",
+          242
+        ],
+        [
+          "Lactotrope_3",
+          121
+        ],
+        [
+          "Lactotrope_IFN",
+          26
+        ],
+        [
+          "Somatotrope_1",
+          527
+        ],
+        [
+          "gh+ tshba+",
+          113
+        ],
+        [
+          "Somatolactotrope_1",
+          161
+        ],
+        [
+          "Somatolactotrope_2",
+          22
+        ],
+        [
+          "Thyrotrope",
+          179
+        ],
+        [
+          "Gonadotrope_LH",
+          493
+        ],
+        [
+          "Gonadotrope_FSH",
+          292
+        ],
+        [
+          "Gonadotrope_lhb-low",
+          442
+        ],
+        [
+          "Corticotrope",
+          154
+        ],
+        [
+          "Melanotrope",
+          329
+        ],
+        [
+          "phod1+ cell",
+          385
+        ],
+        [
+          "pomc+ lhx3+",
+          85
+        ],
+        [
+          "lhx3+ NH_gli3",
+          820
+        ],
+        [
+          "lhx3+ NH_cftr-1",
+          664
+        ],
+        [
+          "lhx3+ NH_cftr-2",
+          96
+        ],
+        [
+          "IFN-responsive NH",
+          32
+        ],
+        [
+          "Pituicyte-like",
+          89
+        ],
+        [
+          "Macrophage",
+          60
+        ],
+        [
+          "Neuron-like",
+          54
+        ],
+        [
+          "Mesenchymal/vascular",
+          38
+        ]
+      ],
+      "arrType": "Uint8",
+      "diffValCount": 24,
+      "sortBy": "none",
+      "desc": "Cell population (24 populations, as in the paper)",
+      "md5": "1d5e3d9d25"
+    },
+    {
+      "name": "group",
+      "label": "group",
+      "type": "enum",
+      "valCounts": [
+        [
+          "Pit1",
+          2324
+        ],
+        [
+          "SF1",
+          1227
+        ],
+        [
+          "Tpit",
+          483
+        ],
+        [
+          "phod1+",
+          385
+        ],
+        [
+          "lhx3+ NH",
+          1697
+        ],
+        [
+          "Non-endocrine",
+          241
+        ]
+      ],
+      "arrType": "Uint8",
+      "diffValCount": 6,
+      "sortBy": "none",
+      "desc": "Group used in the paper figures: Pit1, SF1, Tpit, phod1+, lhx3+ NH, Non-endocrine",
+      "md5": "4b1a31856e"
+    },
+    {
+      "name": "WNN_cluster_res1",
+      "label": "WNN_cluster_res1",
+      "type": "enum",
+      "valCounts": [
+        [
+          "0",
+          933
+        ],
+        [
+          "1",
+          820
+        ],
+        [
+          "2",
+          664
+        ],
+        [
+          "3",
+          527
+        ],
+        [
+          "4",
+          493
+        ],
+        [
+          "5",
+          442
+        ],
+        [
+          "6",
+          385
+        ],
+        [
+          "7",
+          329
+        ],
+        [
+          "8",
+          292
+        ],
+        [
+          "9",
+          242
+        ],
+        [
+          "10",
+          179
+        ],
+        [
+          "11",
+          161
+        ],
+        [
+          "12",
+          154
+        ],
+        [
+          "13",
+          121
+        ],
+        [
+          "14",
+          113
+        ],
+        [
+          "15",
+          96
+        ],
+        [
+          "16",
+          89
+        ],
+        [
+          "17",
+          85
+        ],
+        [
+          "18",
+          60
+        ],
+        [
+          "19",
+          54
+        ],
+        [
+          "20",
+          38
+        ],
+        [
+          "21",
+          32
+        ],
+        [
+          "22",
+          26
+        ],
+        [
+          "23",
+          22
+        ]
+      ],
+      "arrType": "Uint8",
+      "diffValCount": 24,
+      "sortBy": "none",
+      "desc": "WNN clustering at resolution 1.0 (SLM)",
+      "md5": "2449b26705"
+    },
+    {
+      "name": "Siddique2021_label",
+      "label": "Siddique2021_label",
+      "type": "enum",
+      "valCounts": [
+        [
+          "Uncharacterized",
+          1787
+        ],
+        [
+          "Lactotropes",
+          1330
+        ],
+        [
+          "Lh-gonadotropes",
+          879
+        ],
+        [
+          "Somatotropes",
+          579
+        ],
+        [
+          "cga-expressing cells",
+          380
+        ],
+        [
+          "Melanotropes",
+          330
+        ],
+        [
+          "Thyrotropes",
+          308
+        ],
+        [
+          "Fsh-gonadotropes",
+          271
+        ],
+        [
+          "Somatolactotropes",
+          183
+        ],
+        [
+          "Corticotropes",
+          154
+        ],
+        [
+          "Gonadotrope-like",
+          82
+        ],
+        [
+          "Macrophages",
+          52
+        ],
+        [
+          "Red blood cells",
+          22
+        ]
+      ],
+      "arrType": "Uint8",
+      "diffValCount": 13,
+      "sortBy": "none",
+      "desc": "Label transferred from Siddique et al. 2021 Sci Data (GSE162787) medaka pituitary scRNA-seq",
+      "md5": "1b139741ea"
+    },
+    {
+      "name": "Siddique2021_score",
+      "label": "Siddique2021_score",
+      "arrType": "float32",
+      "type": "float",
+      "diffValCount": 575,
+      "sortBy": "none",
+      "desc": "Prediction score of the transferred label",
+      "md5": "221a8d7d98"
+    },
+    {
+      "name": "RNA_UMI",
+      "label": "RNA_UMI",
+      "arrType": "float32",
+      "type": "int",
+      "diffValCount": 2977,
+      "sortBy": "none",
+      "desc": "RNA UMIs per nucleus",
+      "md5": "e444076fb1"
+    },
+    {
+      "name": "RNA_genes",
+      "label": "RNA_genes",
+      "arrType": "float32",
+      "type": "int",
+      "diffValCount": 1582,
+      "sortBy": "none",
+      "desc": "Genes detected per nucleus",
+      "md5": "53de5a3f69"
+    },
+    {
+      "name": "ATAC_fragments_in_peaks",
+      "label": "ATAC_fragments_in_peaks",
+      "arrType": "float32",
+      "type": "int",
+      "diffValCount": 3532,
+      "sortBy": "none",
+      "desc": "ATAC fragments overlapping MACS3 peaks",
+      "md5": "1c390c3c51"
+    },
+    {
+      "name": "TSS_enrichment",
+      "label": "TSS_enrichment",
+      "arrType": "float32",
+      "type": "float",
+      "diffValCount": 2679,
+      "sortBy": "none",
+      "desc": "ATAC TSS enrichment score (Signac)",
+      "md5": "c9af54e5a4"
+    },
+    {
+      "name": "nucleosome_signal",
+      "label": "nucleosome_signal",
+      "arrType": "float32",
+      "type": "float",
+      "diffValCount": 706,
+      "sortBy": "none",
+      "desc": "ATAC nucleosome signal (Signac)",
+      "md5": "7a929f9c74"
+    },
+    {
+      "name": "FRiP",
+      "label": "FRiP",
+      "arrType": "float32",
+      "type": "float",
+      "diffValCount": 335,
+      "sortBy": "none",
+      "desc": "Fraction of ATAC fragments in MACS3 peaks",
+      "md5": "abd3500656"
+    },
+    {
+      "name": "WNN_RNA_weight",
+      "label": "WNN_RNA_weight",
+      "arrType": "float32",
+      "type": "float",
+      "diffValCount": 638,
+      "sortBy": "none",
+      "desc": "WNN modality weight for RNA",
+      "md5": "feaa9cfe44"
+    }
+  ],
+  "matrixArrType": "Uint32",
+  "labelField": "cell_type",
+  "coords": [
+    {
+      "name": "coords_0",
+      "shortLabel": "UMAP (WNN: RNA + ATAC)",
+      "md5": "9428e6e024",
+      "gzip": true,
+      "minX": -15.9836,
+      "maxX": 19.6572,
+      "minY": -15.9161,
+      "maxY": 13.8465,
+      "type": "Float32",
+      "textFname": "UMAP_WNN_RNA_Plus_ATAC.coords.tsv.gz",
+      "labelMd5": "d41d8cd98f"
+    },
+    {
+      "name": "coords_1",
+      "shortLabel": "UMAP (RNA only)",
+      "md5": "b1628fa8fc",
+      "gzip": true,
+      "minX": -17.0281,
+      "maxX": 16.2921,
+      "minY": -17.0611,
+      "maxY": 18.5702,
+      "type": "Float32",
+      "textFname": "UMAP_RNA_only.coords.tsv.gz",
+      "labelMd5": "d41d8cd98f"
+    },
+    {
+      "name": "coords_2",
+      "shortLabel": "UMAP (ATAC only)",
+      "md5": "de2584765f",
+      "gzip": true,
+      "minX": -12.5812,
+      "maxX": 10.9922,
+      "minY": -11.5202,
+      "maxY": 14.6828,
+      "type": "Float32",
+      "textFname": "UMAP_ATAC_only.coords.tsv.gz",
+      "labelMd5": "d41d8cd98f"
+    }
+  ],
+  "hasFiles": [
+    "datasetDesc"
+  ],
+  "topMarkers": {
+    "Corticotrope": [
+      "chr20:877844-878167",
+      "chr7:5561675-5561960",
+      "chr9:1507270-1507618",
+      "chr20:11345391-11345891",
+      "chr21:10663852-10664251"
+    ],
+    "Gonadotrope_FSH": [
+      "chr13:21606872-21607688",
+      "chr15:23557010-23557736",
+      "chr3:9892213-9892824",
+      "chr15:28493061-28493641",
+      "chr21:25377628-25378390"
+    ],
+    "Gonadotrope_LH": [
+      "chr15:14337536-14337865",
+      "chr3:27022033-27022410",
+      "chr1:16858264-16858822",
+      "chr16:31351339-31351925",
+      "chr7:19558238-19558774"
+    ],
+    "Gonadotrope_lhb-low": [
+      "chr21:9561663-9562089",
+      "chr8:21911949-21912472",
+      "chr12:24983990-24984676",
+      "chr7:9695469-9696007",
+      "chr4:4293729-4294283"
+    ],
+    "IFN-responsive NH": [
+      "chr17:10833227-10833597",
+      "chr24:15010545-15011059",
+      "chr6:3323015-3323889"
+    ],
+    "Lactotrope_1": [
+      "chr8:23589245-23590173",
+      "chr8:23592600-23593403",
+      "chr23:12045224-12045649",
+      "chr14:17470544-17471267",
+      "chr8:23271089-23271802"
+    ],
+    "Lactotrope_2": [
+      "chr8:23592600-23593403",
+      "chr11:6523001-6523621",
+      "chr23:12045224-12045649",
+      "chr8:2842686-2843506",
+      "chr6:18044562-18045079"
+    ],
+    "Lactotrope_3": [
+      "chr9:800659-801278",
+      "chr10:12434861-12435606",
+      "chr22:20998035-20998824",
+      "chr24:2582327-2583684"
+    ],
+    "Lactotrope_IFN": [
+      "chr5:22146117-22146492"
+    ],
+    "Macrophage": [
+      "chr3:12305327-12305767",
+      "chr10:18013847-18014182",
+      "chr1:8960936-8961208",
+      "chr9:30699103-30699309",
+      "chr16:26983357-26983564"
+    ],
+    "Melanotrope": [
+      "chr10:16290296-16290645",
+      "chr16:3775477-3775888",
+      "chr12:9989595-9989963",
+      "chr7:16119820-16120150",
+      "chr16:23307627-23308274"
+    ],
+    "Mesenchymal/vascular": [
+      "chr17:1128150-1128423",
+      "chr13:21485753-21486085",
+      "chr24:23365764-23365963",
+      "chr2:15176937-15177136",
+      "chr16:8926218-8926427"
+    ],
+    "Neuron-like": [
+      "chr11:13765106-13765548",
+      "chr1:26966198-26966470",
+      "chr2:17862704-17862952",
+      "chr14:1984694-1985207",
+      "chr4:14661910-14662109"
+    ],
+    "Pituicyte-like": [
+      "chr10:24474681-24475118",
+      "chr9:16231939-16232308",
+      "chr13:1786014-1786318",
+      "chr12:22517896-22518117",
+      "chr17:22609046-22609274"
+    ],
+    "Somatolactotrope_1": [
+      "chr13:26486569-26487168",
+      "chr17:19056957-19057505",
+      "chr15:6195576-6195887",
+      "chr1:6118400-6118796",
+      "chr15:26424750-26425608"
+    ],
+    "Somatolactotrope_2": [
+      "chr22:21747306-21747699"
+    ],
+    "Somatotrope_1": [
+      "chr8:72961-73232",
+      "chr13:7338719-7339125",
+      "chr2:19387582-19388454",
+      "chr9:3399681-3400159",
+      "chr15:14238285-14238792"
+    ],
+    "Thyrotrope": [
+      "chr23:21607710-21608068",
+      "chr17:16684020-16684376",
+      "chr13:14388574-14388917",
+      "chr16:23823414-23823796",
+      "chr12:12671436-12671808"
+    ],
+    "gh+ tshba+": [
+      "chr20:25712409-25713094",
+      "chr16:2325410-2325799",
+      "chr7:13846005-13846587",
+      "chr5:25661025-25661465",
+      "chr10:24685405-24685960"
+    ],
+    "lhx3+ NH_cftr-1": [
+      "chr17:10824367-10824798",
+      "chr17:10833227-10833597",
+      "chr17:10836129-10836891",
+      "chr17:10835197-10835597",
+      "chr17:10839843-10840165"
+    ],
+    "lhx3+ NH_cftr-2": [
+      "chr23:9165150-9165514",
+      "chr20:17964264-17964802",
+      "chr17:10833227-10833597",
+      "chr8:3655499-3655932",
+      "chr6:9084965-9085783"
+    ],
+    "lhx3+ NH_gli3": [
+      "chr7:27108544-27109233",
+      "chr5:13183306-13183934",
+      "chr3:29301262-29301967",
+      "chr13:13599352-13599883",
+      "chr4:19664262-19665373"
+    ],
+    "phod1+ cell": [
+      "chr20:4639347-4640013",
+      "chr17:13126818-13127245",
+      "chr3:39663-40173",
+      "chr17:17854277-17854820",
+      "chr1:16978102-16978654"
+    ],
+    "pomc+ lhx3+": [
+      "chr15:21741276-21741879",
+      "chr12:20877314-20877800",
+      "chr1:29794770-29795170",
+      "chr4:28479173-28479816",
+      "chr1:18202300-18203124"
+    ]
+  },
+  "markers": [
+    {
+      "name": "markers_0",
+      "shortLabel": "Markers (as in Zenodo)",
+      "clusterList": [
+        "Corticotrope",
+        "Gonadotrope_FSH",
+        "Gonadotrope_LH",
+        "Gonadotrope_lhb-low",
+        "IFN-responsive NH",
+        "Lactotrope_1",
+        "Lactotrope_2",
+        "Lactotrope_3",
+        "Lactotrope_IFN",
+        "Macrophage",
+        "Melanotrope",
+        "Mesenchymal/vascular",
+        "Neuron-like",
+        "Pituicyte-like",
+        "Somatolactotrope_1",
+        "Somatolactotrope_2",
+        "Somatotrope_1",
+        "Thyrotrope",
+        "gh+ tshba+",
+        "lhx3+ NH_cftr-1",
+        "lhx3+ NH_cftr-2",
+        "lhx3+ NH_gli3",
+        "phod1+ cell",
+        "pomc+ lhx3+"
+      ]
+    }
+  ],
+  "quickGenes": [
+    [
+      "chr8|23589245|23590173",
+      "top linked peak of prl (LOC101172582) (r = 0.28)"
+    ],
+    [
+      "chr8|72961|73232",
+      "top linked peak of gh (LOC101171460) (r = 0.22)"
+    ],
+    [
+      "chr13|26486569|26487168",
+      "top linked peak of sl (LOC100049402) (r = 0.24)"
+    ],
+    [
+      "chr5|13109247|13110041",
+      "top linked peak of tshba (LOC101171658) (r = 0.18)"
+    ],
+    [
+      "chr22|10127672|10128539",
+      "top linked peak of cga (r = 0.24)"
+    ],
+    [
+      "chr15|14337536|14337865",
+      "top linked peak of lhb (r = 0.23)"
+    ],
+    [
+      "chr3|9892213|9892824",
+      "top linked peak of fshb (r = 0.20)"
+    ],
+    [
+      "chr2|10971125|10972846",
+      "top linked peak of pomc (r = 0.34)"
+    ]
+  ],
+  "shortLabel": "Chromatin accessibility (peaks)",
+  "radius": 3,
+  "priority": 2,
+  "geneLabel": "Peak",
+  "clusterField": "cell_type",
+  "showLabels": true,
+  "unit": "fragment count",
+  "body_parts": [
+    "pituitary"
+  ],
+  "organisms": [
+    "Medaka (O. latipes)"
+  ],
+  "name": "medaka-pituitary-atac",
+  "firstBuildTime": "2026-11-25T16:28:42.655159",
+  "lastBuildTime": "2026-11-25T16:28:42.655179",
+  "md5": "1ee78309ef"
+}
