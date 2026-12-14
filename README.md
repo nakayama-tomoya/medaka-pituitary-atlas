@@ -36,6 +36,10 @@ UCSC `bedToBigBed`; samtools / bgzip.
 
 ## Notes
 
+- Gene annotation (details in the README of the Zenodo record): the Cell Ranger ARC reference used a GTF converted from the RefSeq GFF3
+  (Annotation Release 103) with gffread, with transcripts lacking a `gene_id` removed and the records sorted (10x Genomics cellranger issue #133);
+  no filtering by gene biotype, so rRNA and miRNA genes are included. The analysed object, the gene tables and the genome-browser gene track use
+  `GCF_002234675.1_ASM223467v1_genomic_mod.gtf`: the RefSeq GTF with `gene_id` replaced by the NCBI GeneID and `gene_biotype` copied to every record.
 - Chromosome names: chr1–chr24 = RefSeq NC_019859.2–NC_019882.2 (`site/downloads/chrom_map.tsv`).
 - Cell populations, their order, groups and colours follow the paper figures (`config/celltypes.tsv`).
 - Gene names are the names in the analysed object (`feature_annotation.csv` in Zenodo): duplicated NCBI symbols carry
