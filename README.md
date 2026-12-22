@@ -61,3 +61,5 @@ The citation will be updated when the article is published.
 ## Licence
 
 Code: MIT. Data: CC BY 4.0. igv.js is MIT-licensed (`site/genome/vendor/LICENSE_igv.txt`).
+
+The lateral view of the medaka brain in `site/assets/overview_workflow.svg` was modified from the Medaka Histological Atlas (Yuji Ishikawa, Masami Yoshimoto, and Hironobu Ito, Medaka Brain Atlas, edited by the Editorial Board of Medaka Histological Atlas of NBRP Medaka, https://shigen.nig.ac.jp/medaka/medaka_atlas/), with permission, under CC BY 4.0. The illustration of medaka in the same file was provided by Hiroya Kato.
