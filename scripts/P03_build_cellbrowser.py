@@ -18,7 +18,7 @@ TITLE = "Adult female medaka pituitary single-nucleus multiome (RNA + ATAC)"
 ABSTRACT = (
     "Single-nucleus multiome (10x Genomics Chromium Single Cell Multiome ATAC + Gene Expression) of the pituitary "
     "of adult female medaka (Oryzias latipes). Pituitaries from 30 sexually mature females kept under long-day "
-    "conditions (16 h light/8 h dark, 26 °C) were pooled and sampled at ZT3.5–4.3. After quality control the dataset "
+    "conditions (16 h light/8 h dark, 26 °C) were pooled and sampled around ZT4. After quality control the dataset "
     "contains 6,357 nuclei assigned to 24 cell populations, covering all hormone-producing cell types. This browser "
     "shows gene expression, chromatin accessibility at 75,140 MACS3 peaks, and chromVAR transcription-factor motif "
     "activity for the same nuclei."
